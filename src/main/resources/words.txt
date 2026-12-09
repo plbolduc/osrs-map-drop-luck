@@ -1,0 +1,21 @@
+# The longer things the plugin says to a player, by key: Words.of("key") in the Java is the text
+# after the = on that key's line. \n is a line break, a leading space is kept, and no line ends in
+# a space, which an editor would trim. The Plugin Hub counts every character of the Java when it
+# decides whether an update can be reviewed automatically, and does not count this file.
+# WordsTest holds every key the Java asks for to a line here, and every line to a key it asks for.
+# The luck lines are OSRS Map Companion's, word for word, so the two sidebars say the same thing.
+
+# DropLuckPanel and LootLog: the card.
+luck.noDrops=No notable drops yet. Kills are counted; a drop gets odds where its rate is on file.
+luck.unpinTip=Unpin: the card goes back to the last monster you killed
+luck.pinTip=Keep this drop on the card when you are not killing anything
+luck.noRate=No drop rate on file, so no odds.
+luck.stillWaiting=% of players would still be waiting too
+luck.paused=Not counted on this world: drop luck counts normal members worlds only.
+
+# DropLuckSidebar: the page around the card.
+luck.empty=Nothing counted yet. Kill a monster that drops loot and it appears here, with the odds of its rare drops.
+luck.loggedOut=Log in to see your drop luck. Each character keeps its own.
+
+# DropLuckPlugin: Forget kill log.
+settings.forgetLoot=Forget every kill and drop counted for this character?\n\nDrop luck starts again from zero, and your pinned drop goes with it.\nThis cannot be undone.

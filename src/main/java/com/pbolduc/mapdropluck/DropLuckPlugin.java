@@ -1,0 +1,407 @@
+/*
+ * Copyright (c) 2026, pbolduc
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright notice, this
+ *    list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright notice,
+ *    this list of conditions and the following disclaimer in the documentation
+ *    and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+ * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+ * CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+package com.pbolduc.mapdropluck;
+
+import com.google.inject.Provides;
+import java.awt.image.BufferedImage;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.stream.IntStream;
+import javax.annotation.Nullable;
+import javax.inject.Inject;
+import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
+import net.runelite.api.ChatMessageType;
+import net.runelite.api.Client;
+import net.runelite.api.GameState;
+import net.runelite.api.NPC;
+import net.runelite.api.events.ChatMessage;
+import net.runelite.api.events.GameStateChanged;
+import net.runelite.api.events.GameTick;
+import net.runelite.api.events.HitsplatApplied;
+import net.runelite.api.events.ItemContainerChanged;
+import net.runelite.api.gameval.InventoryID;
+import net.runelite.api.gameval.VarPlayerID;
+import net.runelite.api.gameval.VarbitID;
+import net.runelite.client.callback.ClientThread;
+import net.runelite.client.chat.ChatColorType;
+import net.runelite.client.chat.ChatMessageBuilder;
+import net.runelite.client.chat.ChatMessageManager;
+import net.runelite.client.chat.QueuedMessage;
+import net.runelite.client.config.ConfigManager;
+import net.runelite.client.eventbus.Subscribe;
+import net.runelite.client.events.ClientShutdown;
+import net.runelite.client.events.PluginMessage;
+import net.runelite.client.events.RuneScapeProfileChanged;
+import net.runelite.client.events.ServerNpcLoot;
+import net.runelite.client.game.ItemManager;
+import net.runelite.client.plugins.Plugin;
+import net.runelite.client.plugins.PluginDescriptor;
+import net.runelite.client.plugins.PluginManager;
+import net.runelite.client.plugins.loottracker.LootReceived;
+import net.runelite.client.ui.ClientToolbar;
+import net.runelite.client.ui.NavigationButton;
+import net.runelite.client.util.ImageUtil;
+
+/**
+ * Drop luck: how lucky or dry a player is on each monster, from a kill log kept on this machine.
+ *
+ * <p>This class only routes the client's events to {@link LootLog}, which does the counting, and
+ * puts the answer in the sidebar and the chat. It sends nothing over the network. A player who also
+ * runs OSRS Map Companion can see the same card on osrs-map.com; {@link CompanionBridge} hands the
+ * companion the totals, and the companion's own sharing settings decide the rest.
+ */
+@PluginDescriptor(
+	name = "OSRS Map Drop Luck",
+	description = "How lucky or dry you are on the monster you are killing, with sourced drop odds, the chance over your next kills and a chat line when a rare drop lands",
+	tags = {"loot", "drops", "luck", "dry", "dryness", "boss", "pet", "collection log", "slayer"}
+)
+public class DropLuckPlugin extends Plugin
+{
+	/**
+	 * The companion's plugin, which kept this log before this plugin existed. A release that still
+	 * keeps its own prints its own chat line; see {@link #companionSaysIt}.
+	 */
+	static final String COMPANION_PLUGIN = "com.pbolduc.mapcompanion.MapCompanionPlugin";
+	/**
+	 * RuneLite's own reading of a successful pickpocket. NPC loot arriving on that tick is thieving,
+	 * not a kill: the game sends it the way it sends a drop.
+	 */
+	static final Pattern PICKPOCKET = Pattern.compile("You pick (the )?(?<target>.+)'s? pocket.*");
+	/** The six brothers' killed flags: a chest opened with all six dead is priced as Barrows. */
+	static final int[] BARROWS = {VarbitID.BARROWS_KILLED_AHRIM, VarbitID.BARROWS_KILLED_DHAROK,
+		VarbitID.BARROWS_KILLED_GUTHAN, VarbitID.BARROWS_KILLED_KARIL, VarbitID.BARROWS_KILLED_TORAG,
+		VarbitID.BARROWS_KILLED_VERAC};
+	/** The game's lines for a pet arriving, or one that would have. */
+	private static final Set<String> PET_MESSAGES = new HashSet<>(Resources.lines("/pet-messages.txt"));
+	/**
+	 * For this many ticks after a login every varbit reads zero, so a diary read then would say "not
+	 * done" of a diary that is. Inside it the answer is unknown, which the log prices by both rates.
+	 */
+	static final int SETTLE_TICKS = 6;
+
+	@Inject
+	private Client client;
+	@Inject
+	private ClientThread clientThread;
+	@Inject
+	private ClientToolbar clientToolbar;
+	@Inject
+	private ConfigManager configManager;
+	@Inject
+	private ChatMessageManager chatMessageManager;
+	@Inject
+	private ItemManager itemManager;
+	@Inject
+	private PluginManager pluginManager;
+	@Inject
+	private DropLuckConfig config;
+	@Inject
+	private LootLog lootLog;
+	@Inject
+	private CollectionItemCatalog catalog;
+	@Inject
+	private CompanionBridge bridge;
+
+	private DropLuckSidebar panel;
+	private NavigationButton navButton;
+	/** The tick a pickpocket succeeded on; below every real tick, so a first kill is not one. Client thread. */
+	private int pickpocketTick = -1;
+	/** Whether a character is logged in, for the sidebar on Swing's thread. */
+	private volatile boolean loggedIn;
+	/** The tick the player last logged in on. Client thread. */
+	private int loginTick = Integer.MIN_VALUE / 2;
+
+	@Provides
+	DropLuckConfig provideConfig(ConfigManager configManager)
+	{
+		return configManager.getConfig(DropLuckConfig.class);
+	}
+
+	@Override
+	protected void startUp()
+	{
+		DropLuckPanel.Fold fold = new DropLuckPanel.Fold()
+		{
+			@Override
+			public boolean folded()
+			{
+				return Boolean.parseBoolean(configManager.getConfiguration(DropLuckConfig.GROUP, DropLuckPanel.FOLDED));
+			}
+
+			@Override
+			public void folded(boolean folded)
+			{
+				configManager.setConfiguration(DropLuckConfig.GROUP, DropLuckPanel.FOLDED, folded);
+			}
+		};
+		panel = new DropLuckSidebar(lootLog, DropLuckPanel.Pictures.of(itemManager), fold, () -> loggedIn, this::confirmForget);
+		BufferedImage icon = ImageUtil.loadImageResource(getClass(), "/icon.png");
+		navButton = NavigationButton.builder()
+			.tooltip("Drop luck")
+			.icon(icon)
+			.priority(8)
+			.panel(panel)
+			.build();
+		clientToolbar.addNavigation(navButton);
+		clientThread.invokeLater(() ->
+		{
+			loggedIn = client.getGameState() == GameState.LOGGED_IN;
+			lootLog.reload();
+			catalog.initialize();
+		});
+		bridge.start();
+	}
+
+	/**
+	 * The panel goes at once; the log's pending kills are written on the client thread, after any
+	 * tick still running, since {@code shutDown} runs on Swing's thread while one may be.
+	 */
+	@Override
+	protected void shutDown()
+	{
+		bridge.stop();
+		panel.onDeactivate();
+		clientToolbar.removeNavigation(navButton);
+		clientThread.invoke(lootLog::flush);
+	}
+
+	@Subscribe
+	public void onServerNpcLoot(ServerNpcLoot event)
+	{
+		if (pickpocketTick == client.getTickCount())
+		{
+			return;
+		}
+		/* Read only for a monster with a drop the diary boosts: most kills need no diary at all. */
+		String npc = event.getComposition() == null ? null : event.getComposition().getName();
+		List<LootLog.Notable> drops = lootLog.record(event,
+			npc != null && lootLog.boosts(npc, LootLog.KOUREND_EASY_DIARY) ? kourendEasyDone() : null);
+		announce(drops);
+	}
+
+	/**
+	 * Two reward events are priced: the Barrows chest with all six brothers dead, read from the
+	 * game's own killed flags, and the Doom of Mokhaiotl's claimed run, whose delve the loot tracker
+	 * passes.
+	 */
+	@Subscribe
+	public void onLootReceived(LootReceived event)
+	{
+		boolean barrows = "Barrows".equals(event.getName());
+		if (!barrows && !"Doom of Mokhaiotl".equals(event.getName()))
+		{
+			return;
+		}
+		announce(lootLog.recordEvent(event.getName(), event.getItems(),
+			event.getMetadata() instanceof Integer ? (Integer) event.getMetadata() : null,
+			barrows && IntStream.of(BARROWS).allMatch(v -> client.getVarbitValue(v) > 0)));
+	}
+
+	/** Chat is read, never sent: the pickpocket line, the MVP line and the pet lines. */
+	@Subscribe
+	public void onChatMessage(ChatMessage event)
+	{
+		ChatMessageType type = event.getType();
+		if (type != ChatMessageType.GAMEMESSAGE && type != ChatMessageType.SPAM)
+		{
+			return;
+		}
+		if (event.getMessage() != null && PICKPOCKET.matcher(event.getMessage()).matches())
+		{
+			pickpocketTick = client.getTickCount();
+		}
+		if (type != ChatMessageType.GAMEMESSAGE)
+		{
+			return;
+		}
+		/* Read without its tags, so a colour or a non-breaking space cannot hide a known line. */
+		String message = CollectionItemCatalog.clean(event.getMessage());
+		if (message == null)
+		{
+			return;
+		}
+		if (message.contains("You were the MVP for this fight"))
+		{
+			lootLog.onMvpMessage(client.getTickCount());
+		}
+		if (PET_MESSAGES.contains(message))
+		{
+			announce(lootLog.onPetMessage(client.getTickCount()));
+		}
+	}
+
+	/**
+	 * Whose hits land on a monster, and how hard: a team boss hands its drop out by damage, so a kill
+	 * others shared is the player's share of one; see {@link LootLog#onHitsplat}.
+	 */
+	@Subscribe
+	public void onHitsplatApplied(HitsplatApplied event)
+	{
+		if (event.getActor() instanceof NPC && event.getHitsplat() != null)
+		{
+			lootLog.onHitsplat(event.getActor().getName(), event.getHitsplat().isMine(), event.getHitsplat().isOthers(),
+				event.getHitsplat().getAmount(), client.getTickCount());
+		}
+	}
+
+	@Subscribe
+	public void onItemContainerChanged(ItemContainerChanged event)
+	{
+		if (client.getGameState() == GameState.LOGGED_IN && event.getContainerId() == InventoryID.INV)
+		{
+			lootLog.onInventory(event.getItemContainer() == null ? null : event.getItemContainer().getItems());
+		}
+	}
+
+	@Subscribe
+	public void onGameTick(GameTick event)
+	{
+		int tick = client.getTickCount();
+		/* The task counter, so a kill can be matched to the counter it moved; see TaskKills. */
+		lootLog.onTick(tick, client.getVarpValue(VarPlayerID.SLAYER_TARGET), client.getVarpValue(VarPlayerID.SLAYER_COUNT));
+		lootLog.saveIfDue();
+		catalog.onGameTick(tick);
+		bridge.tick(tick);
+	}
+
+	@Subscribe
+	public void onGameStateChanged(GameStateChanged event)
+	{
+		GameState state = event.getGameState();
+		/* Loading a region and hopping pass through other states; only the login screen is logged out. */
+		if (state == GameState.LOGGED_IN || state == GameState.LOGIN_SCREEN || state == GameState.LOGIN_SCREEN_AUTHENTICATOR)
+		{
+			loggedIn = state == GameState.LOGGED_IN;
+		}
+		if (state == GameState.LOGGING_IN || state == GameState.HOPPING)
+		{
+			loginTick = Integer.MAX_VALUE / 2;
+		}
+		else if (state == GameState.LOGGED_IN && loginTick == Integer.MAX_VALUE / 2)
+		{
+			loginTick = client.getTickCount();
+		}
+		else if (state == GameState.LOGIN_SCREEN)
+		{
+			/* Kills inside the save window are written as the session ends, not left for the next. */
+			lootLog.flush();
+			pickpocketTick = -1;
+		}
+	}
+
+	/** Another character, or the same one on a world with its own save: the log follows it. */
+	@Subscribe
+	public void onRuneScapeProfileChanged(RuneScapeProfileChanged event)
+	{
+		clientThread.invoke(() ->
+		{
+			lootLog.reload();
+			bridge.changed();
+		});
+	}
+
+	/**
+	 * Closing RuneLite does not call {@link #shutDown}: it posts this, and ConfigManager writes the
+	 * settings to disk in its own handler after every plugin's. So kills still inside the save
+	 * window are written here or not at all.
+	 */
+	@Subscribe
+	public void onClientShutdown(ClientShutdown event)
+	{
+		lootLog.flush();
+	}
+
+	@Subscribe
+	public void onPluginMessage(PluginMessage event)
+	{
+		bridge.onPluginMessage(event);
+	}
+
+	/**
+	 * Whether the easy Kourend &amp; Kebos diary is done, for the drops it boosts; null while the
+	 * login's varbits are still settling, when "not done" would be a guess.
+	 */
+	@Nullable
+	private Boolean kourendEasyDone()
+	{
+		if (client.getTickCount() - loginTick < SETTLE_TICKS)
+		{
+			return null;
+		}
+		return client.getVarbitValue(VarbitID.KOUREND_DIARY_EASY_COMPLETE) > 0;
+	}
+
+	/** A kill, a drop or a pet counted: the companion hears of it, and a rated drop gets its line. */
+	private void announce(List<LootLog.Notable> drops)
+	{
+		bridge.changed();
+		if (!config.dropLuckChat() || drops.isEmpty() || companionSaysIt())
+		{
+			return;
+		}
+		for (LootLog.Notable drop : drops)
+		{
+			String line = DropLuckView.chatLine(drop);
+			if (line != null)
+			{
+				chatMessageManager.queue(QueuedMessage.builder()
+					.type(ChatMessageType.GAMEMESSAGE)
+					.runeLiteFormattedMessage(new ChatMessageBuilder()
+						.append(ChatColorType.HIGHLIGHT).append("Drop luck: ")
+						.append(ChatColorType.NORMAL).append(line)
+						.build())
+					.build());
+			}
+		}
+	}
+
+	/**
+	 * Whether a companion old enough to keep its own log is running and will print this same line.
+	 * Two plugins counting the same kill is harmless; two identical lines in the chat for every drop
+	 * is not. A companion that listens to this plugin keeps no log and prints nothing, so only an
+	 * older one, enabled, with its own chat line on, says it instead.
+	 */
+	private boolean companionSaysIt()
+	{
+		if (bridge.companionListens()
+			|| "false".equals(configManager.getConfiguration(CompanionHistory.COMPANION_GROUP, "dropLuckChat")))
+		{
+			return false;
+		}
+		return pluginManager.getPlugins().stream()
+			.anyMatch(p -> COMPANION_PLUGIN.equals(p.getClass().getName()) && pluginManager.isPluginEnabled(p));
+	}
+
+	private boolean confirmForget()
+	{
+		return JOptionPane.showOptionDialog(SwingUtilities.getWindowAncestor(panel), Words.of("settings.forgetLoot"),
+			"Forget kill log", JOptionPane.OK_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE,
+			null, new Object[]{"Forget kill log", "Cancel"}, "Cancel") == JOptionPane.OK_OPTION;
+	}
+}
