@@ -1,35 +1,31 @@
 # Plan: raids and reward chests
 
 **Not built.** Drop luck prices monsters by a fixed rate per kill, plus two reward events (the
-Barrows chest and the Doom of Mokhaiotl). Raids and minigame chests are the drops players talk
-about most, and none are priced yet. This is what pricing them needs, from the wiki as read on
-9 December 2026 ([research](research/raid-odds-2026-12-09.md), every number with its page and
-quote). That research was gathered by a tool that summarises pages: check a number against its
-page before it goes into the table.
+Barrows chest and the Doom of Mokhaiotl). This is what each raid and minigame chest would take, as
+investigated on 9 December 2026. Each finding has its sources, links and quotes in `research/`.
+A number goes into the rate table only after it has been checked against its page.
 
-## Fixed rate per event: next
+## The verdicts, in build order
 
-| Source | Per | What is still unknown |
+| Source | Priceable? | How |
 | --- | --- | --- |
-| Gauntlet, Corrupted Gauntlet | completed chest | RuneLite's loot tracker has no event name for it, so how its loot arrives |
-| Grotesque Guardians | kill (uniques roll twice) | which name the loot is credited to, Dusk or Dawn |
-| Tempoross | reward roll | whether the wiki's unit is a permit or a roll |
-| Guardians of the Rift | search | the pouch row depends on pouches owned; leave it out |
-| Wintertodt | reward roll | rolls per game depend on points the loot event does not carry |
+| Gauntlet, Corrupted Gauntlet | **Exactly** | The chest's loot arrives as `ServerNpcLoot` named *Crystalline Hunllef* or *Corrupted Hunllef*, which tells the two apart. Only rate rows are needed. |
+| Grotesque Guardians | **Exactly** | `ServerNpcLoot` named *Dusk*; the uniques' two rolls are folded into one rate per kill, as the table already does. |
+| Tempoross | **Exactly** | One permit is one roll; the fall in `TEMPOROSS_REWARDPERMITS` counts them, including a Big-search. |
+| Chambers of Xeric | **Yes, with one estimate** | Team chance per raid from the team's points (1% per 8,676, a roll per 570,000); your share is your points over the team's, which every calculator and the wiki's own uses but Jagex never stated. Points are read on the completion message. Challenge Mode from that message, not its varbit. |
+| Wintertodt (reward cart) | **Exactly** | One reward is one roll; the fall in `WINT_REWARD_POOL` counts them. Supply crates stay out: their event cannot tell an old crate from Ignisia's. |
+| Tombs of Amascut | **Solo exactly; teams only with help** | Solo: your points and raid level give the chance. The game never sends a team's total, so a team raid is priced only when another plugin shares it (LlemonDuck's posts `raidCompletedPoints`), and otherwise counted without odds. |
+| Theatre of Blood | **The team's luck, not yours** | Whether the team got a purple, and whether it was yours, is exact from `TOB_TREASUREROOM_CHEST_n`; the team's chance comes from Mod Kieren's death rule. Points never reach the client, so a personal share would be a guess: price team purples, and count personal ones without odds. |
+| Guardians of the Rift | **Not yet** | No counter, and RuneLite's loot event counts a Big-search of five as one (runelite#19994). Waits for that fix or a counter. |
 
-Each needs, in order:
+## What each needs, in order
 
-1. **The game's answer.** Watch the loot arrive in a logged-in client: which event, which name, one
-   event per chest or one per roll. `docs/live-checks.md` gets the check first.
-2. **The rate table.** `unique-rates.json` must stay identical to osrs-map.com's, which builds its
-   table from a harvest of the wiki with its own checks (`check:harvest`). New rows go into that
-   harvest first and are copied here, never typed here alone.
-3. **The reader.** `LootLog.recordEvent` already counts a reward event by name; a source joins it
-   the way the Barrows chest did, with a test for its event.
+1. **The rate table first.** `unique-rates.json` must stay identical to osrs-map.com's, which is
+   built by a wiki harvest with its own checks. The Gauntlet's, the Guardians' and the per-roll rates
+   go into that harvest and are copied here, never typed here alone.
+2. **One check in the game per source**, listed in `live-checks.md` before the reader ships: the
+   name the loot arrives under, and for counters, that the value falls by the rolls spent.
+3. **A reader with a test** per source. A raid's chance varies by raid, which the log already
+   prices for group bosses as a kill worth part of one; a raid is the same, worth its chance.
 
-## Points or team: a feature of its own
-
-Theatre of Blood, Chambers of Xeric and Tombs of Amascut give the team a unique by a chance set by
-points, deaths or raid level, and the receiver is chosen by share. RuneLite's loot event carries
-none of that, and does not say whether a run was hard mode or Challenge Mode. Pricing them needs
-the points read from the game at the chest, which is new game reading and its own plan.
+The Gauntlet and the Guardians need only step 1: their loot already reaches the log by name.
