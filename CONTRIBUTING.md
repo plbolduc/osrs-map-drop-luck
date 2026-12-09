@@ -89,3 +89,4 @@ history is public, so commit under your GitHub noreply address.
 first thing a player reads about the plugin. Keep it short and plain: what the plugin does in a
 sentence, pictures before paragraphs, and the details in `docs/`. A change that alters what a
 player sees updates its picture in the same pull request, and pictures use made-up characters.
+`./gradlew readmeShots` paints them; `docs/review-evidence/` records how each was made.

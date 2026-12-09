@@ -26,6 +26,9 @@
 package com.pbolduc.mapdropluck;
 
 import javax.annotation.Nullable;
+import javax.inject.Inject;
+import javax.inject.Singleton;
+import net.runelite.client.config.ConfigManager;
 
 /**
  * Brings a character's kill log across from OSRS Map Companion, once.
@@ -42,6 +45,7 @@ import javax.annotation.Nullable;
  * back. The flag is per character, set whether or not the companion had anything, so a character
  * the companion never saw is asked once and not on every load.
  */
+@Singleton
 final class CompanionHistory implements ConfigStore
 {
 	/** The companion's config group, where its log lived. */
@@ -53,11 +57,31 @@ final class CompanionHistory implements ConfigStore
 
 	private final ConfigStore own;
 	private final ConfigStore companion;
+	/** A character whose log was just copied, until the plugin has said so once. Any thread. */
+	private volatile boolean copied;
+
+	@Inject
+	CompanionHistory(ConfigManager configManager)
+	{
+		this(ConfigStore.forRuneScapeProfile(configManager, DropLuckConfig.GROUP),
+			ConfigStore.forRuneScapeProfile(configManager, COMPANION_GROUP));
+	}
 
 	CompanionHistory(ConfigStore own, ConfigStore companion)
 	{
 		this.own = own;
 		this.companion = companion;
+	}
+
+	/**
+	 * Whether a log was copied since this was last asked, so the player is told once that their
+	 * history came across. A copy nobody mentions looks like a plugin that somehow knew their kills.
+	 */
+	boolean takeCopied()
+	{
+		boolean was = copied;
+		copied = false;
+		return was;
 	}
 
 	@Nullable
@@ -105,6 +129,7 @@ final class CompanionHistory implements ConfigStore
 			if (theirs != null && own.getScoped(scope, key) == null)
 			{
 				own.setScoped(scope, key, theirs);
+				copied |= LootLog.STORE_KEY.equals(key);
 			}
 		}
 		own.setScoped(scope, IMPORTED_KEY, "true");

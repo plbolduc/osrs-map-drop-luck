@@ -155,3 +155,19 @@ tasks.register('runClient', JavaExec) {
     javaLauncher = javaToolchains.launcherFor(java.toolchain)
 }
 
+
+/*
+ * The README's pictures, painted from the plugin's own Swing classes by ReadmeShot under src/test,
+ * with the item pictures kept beside the record of how they were made. Run by hand when a picture
+ * the README shows has changed; docs/review-evidence/readme-2026-12-09.md says what each one is.
+ */
+tasks.register('readmeShots', JavaExec) {
+    group = 'documentation'
+    description = 'Paints the README pictures into docs/mockups.'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.pbolduc.mapdropluck.ReadmeShot'
+    systemProperty 'swing.defaultlaf', 'com.pbolduc.mapdropluck.SidebarLookAndFeel'
+    args = [file('docs/mockups').absolutePath, file('docs/review-evidence/readme-2026-12-09/sprites').absolutePath]
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+}

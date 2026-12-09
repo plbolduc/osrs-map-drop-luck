@@ -82,8 +82,8 @@ final class DropLuckPanel extends JPanel
 	static final String HEADING = "Drop luck";
 
 	private static final Color LUCKY = new Color(0x4ade80);
-	private static final Color DRY = new Color(0xf59e0b);
-	private static final Color VERY_DRY = new Color(0xf87171);
+	static final Color DRY = new Color(0xf59e0b);
+	static final Color VERY_DRY = new Color(0xf87171);
 	private static final Color NORMAL = new Color(0xa1a1aa);
 	private static final Color TRACK_MIDDLE = new Color(0x71717a);
 

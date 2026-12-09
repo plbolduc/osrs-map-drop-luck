@@ -38,7 +38,6 @@ import javax.inject.*;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.*;
-import net.runelite.client.config.ConfigManager;
 import net.runelite.client.events.ServerNpcLoot;
 import net.runelite.client.game.ItemStack;
 import static com.pbolduc.mapdropluck.DropLuckWire.Loot;
@@ -648,10 +647,9 @@ public class LootLog
 	}
 
 	@Inject
-	private LootLog(Client client, ConfigManager configManager, Gson gson, CollectionItemCatalog catalog)
+	private LootLog(Client client, CompanionHistory history, Gson gson, CollectionItemCatalog catalog)
 	{
-		this(client, new CompanionHistory(ConfigStore.forRuneScapeProfile(configManager, DropLuckConfig.GROUP),
-			ConfigStore.forRuneScapeProfile(configManager, CompanionHistory.COMPANION_GROUP)), gson, NotableItems.of(catalog));
+		this(client, (ConfigStore) history, gson, NotableItems.of(catalog));
 	}
 
 	/**

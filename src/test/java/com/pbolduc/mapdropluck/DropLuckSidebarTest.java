@@ -109,6 +109,7 @@ public class DropLuckSidebarTest
 		log.record(new ServerNpcLoot(game.npc("Abyssal demon"), Collections.singletonList(new ItemStack(995, 1))), null);
 		assertTrue(words(), words().contains("Abyssal demon"));
 		assertTrue(words().contains("Forget kill log"));
+		assertTrue(words(), words().contains("1 kill of 1 monster counted"));
 		assertFalse(words().contains(Words.of("luck.empty")));
 	}
 }

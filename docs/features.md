@@ -44,12 +44,22 @@ Optional chat lines report your luck when a drop lands, as *Drop luck in chat* i
 settings for this plugin. While a release of OSRS Map Companion that keeps its own log is running
 with its own chat line on, this plugin leaves the line to it, so a drop is announced once.
 
+## While you kill
+
+A box over the game shows the kills since the last drop the card leads with: the pinned drop, else
+Any unique, else the first. It is amber when that wait is dry and red when very dry, as the card
+colours it, and its tooltip says how it compares with other players. It shows only while the last
+kill was in the past ten minutes and that monster has a rated drop, and *On-screen box* in
+RuneLite's settings for this plugin turns it off. The foot of the sidebar counts every kill and
+monster in the log.
+
 ## Your history from the companion
 
 The first time this plugin reads a character, it copies the companion's kill log, pinned drop and
 Kourend diary reading for that character, if the companion has them, into its own settings. It reads
 the companion's settings and never writes them. It looks once per character: a log you forget here
-stays forgotten, and kills the companion counts afterwards are not copied again.
+stays forgotten, and kills the companion counts afterwards are not copied again. A chat line says
+once that the history came across.
 
 ## On osrs-map.com
 

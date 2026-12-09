@@ -66,6 +66,7 @@ import net.runelite.client.plugins.PluginManager;
 import net.runelite.client.plugins.loottracker.LootReceived;
 import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.NavigationButton;
+import net.runelite.client.ui.overlay.infobox.InfoBoxManager;
 import net.runelite.client.util.ImageUtil;
 
 /**
@@ -127,9 +128,16 @@ public class DropLuckPlugin extends Plugin
 	private CollectionItemCatalog catalog;
 	@Inject
 	private CompanionBridge bridge;
+	@Inject
+	private CompanionHistory history;
+	@Inject
+	private InfoBoxManager infoBoxManager;
 
 	private DropLuckSidebar panel;
 	private NavigationButton navButton;
+	/** The box over the game, or null while there is nothing to say. Client thread. */
+	@Nullable
+	private DropLuckInfoBox box;
 	/** The tick a pickpocket succeeded on; below every real tick, so a first kill is not one. Client thread. */
 	private int pickpocketTick = -1;
 	/** Whether a character is logged in, for the sidebar on Swing's thread. */
@@ -188,7 +196,11 @@ public class DropLuckPlugin extends Plugin
 		bridge.stop();
 		panel.onDeactivate();
 		clientToolbar.removeNavigation(navButton);
-		clientThread.invoke(lootLog::flush);
+		clientThread.invoke(() ->
+		{
+			lootLog.flush();
+			showBox(null);
+		});
 	}
 
 	@Subscribe
@@ -288,6 +300,33 @@ public class DropLuckPlugin extends Plugin
 		lootLog.saveIfDue();
 		catalog.onGameTick(tick);
 		bridge.tick(tick);
+		if (history.takeCopied())
+		{
+			say(Words.of("luck.copied"));
+		}
+		/* Nothing is read between grinds: the box only speaks about the monster being killed. */
+		String current = config.infoBox() ? lootLog.current() : null;
+		showBox(current == null ? null : DropLuckInfoBox.glance(DropLuckView.find(lootLog.monsters(), current), lootLog.pin()));
+	}
+
+	/** The box over the game for {@code glance}, made anew when its monster or drop changes. Client thread. */
+	private void showBox(@Nullable DropLuckInfoBox.Glance glance)
+	{
+		if (box != null && (glance == null || !box.key.equals(glance.key)))
+		{
+			infoBoxManager.removeInfoBox(box);
+			box = null;
+		}
+		if (glance == null)
+		{
+			return;
+		}
+		if (box == null)
+		{
+			box = new DropLuckInfoBox(itemManager.getImage(glance.itemId), this, glance.key);
+			infoBoxManager.addInfoBox(box);
+		}
+		box.show(glance.text, glance.color, glance.tooltip);
 	}
 
 	@Subscribe
@@ -370,15 +409,21 @@ public class DropLuckPlugin extends Plugin
 			String line = DropLuckView.chatLine(drop);
 			if (line != null)
 			{
-				chatMessageManager.queue(QueuedMessage.builder()
-					.type(ChatMessageType.GAMEMESSAGE)
-					.runeLiteFormattedMessage(new ChatMessageBuilder()
-						.append(ChatColorType.HIGHLIGHT).append("Drop luck: ")
-						.append(ChatColorType.NORMAL).append(line)
-						.build())
-					.build());
+				say(line);
 			}
 		}
+	}
+
+	/** One line in the game chat, drawn by this client only: nothing is sent anywhere. */
+	private void say(String line)
+	{
+		chatMessageManager.queue(QueuedMessage.builder()
+			.type(ChatMessageType.GAMEMESSAGE)
+			.runeLiteFormattedMessage(new ChatMessageBuilder()
+				.append(ChatColorType.HIGHLIGHT).append("Drop luck: ")
+				.append(ChatColorType.NORMAL).append(line)
+				.build())
+			.build());
 	}
 
 	/**

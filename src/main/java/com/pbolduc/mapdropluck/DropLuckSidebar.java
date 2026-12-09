@@ -61,7 +61,9 @@ final class DropLuckSidebar extends PluginPanel
 	private final JLabel loggedOut = wrapped(Words.of("luck.loggedOut"), ColorScheme.LIGHT_GRAY_COLOR, TEXT_WIDTH);
 	private final BooleanSupplier loggedIn;
 	private final JButton forget = smallButton("Forget kill log");
-	private final JPanel foot = fill(row(DARK_GRAY_COLOR, forget), DARK_GRAY_COLOR);
+	/** Everything counted, in a few words: the card shows one monster, and this is the rest. */
+	private final JLabel counted = label(ColorScheme.LIGHT_GRAY_COLOR);
+	private final JPanel foot = column();
 
 	/**
 	 * Started when the page opens and stopped when it closes, never from the constructor: a Swing
@@ -88,9 +90,12 @@ final class DropLuckSidebar extends PluginPanel
 		page.add(empty);
 		page.add(card);
 		page.add(gap(10));
+		foot.add(counted);
+		foot.add(gap(4));
+		foot.add(fill(row(DARK_GRAY_COLOR, forget), DARK_GRAY_COLOR));
 		page.add(foot);
 		add(page, BorderLayout.NORTH);
-		forget.setToolTipText("Forget every kill and drop counted for this character");
+		forget.setToolTipText("Forget this character's kills and drops");
 		forget.addActionListener(e ->
 		{
 			if (confirmForget.getAsBoolean())
@@ -128,6 +133,19 @@ final class DropLuckSidebar extends PluginPanel
 		heading.setVisible(!headed);
 		headingGap.setVisible(!headed);
 		foot.setVisible(in && log.hasLog());
+		counted.setText(countedText(log.monsters()));
+	}
+
+	/** "1,204 kills of 12 monsters", or nothing with nothing counted. */
+	static String countedText(java.util.List<LootLog.Monster> monsters)
+	{
+		long kills = 0;
+		for (LootLog.Monster monster : monsters)
+		{
+			kills += monster.kills;
+		}
+		return monsters.isEmpty() ? "" : DropOdds.count(kills) + (kills == 1 ? " kill" : " kills") + " of "
+			+ DropOdds.count(monsters.size()) + (monsters.size() == 1 ? " monster" : " monsters") + " counted";
 	}
 
 	/** A section's name: bold and grey, as RuneLite's own settings name a section. */

@@ -30,6 +30,7 @@ import java.util.Collections;
 import net.runelite.client.events.ServerNpcLoot;
 import net.runelite.client.game.ItemStack;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import org.junit.Test;
@@ -69,6 +70,22 @@ public class CompanionHistoryTest
 		assertTrue(own.get(LootLog.STORE_KEY).contains("\"kills\":500"));
 		assertEquals("Abyssal demon", log.pin()[0]);
 		assertEquals("only read: the companion keeps its own", DEMONS, companion.get(LootLog.STORE_KEY));
+	}
+
+	/** The player is told once that their history came across, and not for a character with none. */
+	@Test
+	public void aCopyIsMentionedOnce()
+	{
+		CompanionHistory history = new CompanionHistory(own, companion);
+		companion.set(LootLog.STORE_KEY, DEMONS);
+		history.getScoped(TestStore.SCOPE, LootLog.STORE_KEY);
+		assertTrue(history.takeCopied());
+		assertFalse(history.takeCopied());
+
+		TestStore empty = new TestStore();
+		CompanionHistory none = new CompanionHistory(empty, new TestStore());
+		none.getScoped(TestStore.SCOPE, LootLog.STORE_KEY);
+		assertFalse(none.takeCopied());
 	}
 
 	/** Copied once: a kill after it is this plugin's, and the companion's later count is not read again. */

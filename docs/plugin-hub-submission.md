@@ -24,16 +24,17 @@ release that stops keeping its own log follows only once this one is live, as
    in this repository.
 5. Address reviewer feedback here, then update `commit=` in the same Hub PR.
 
-The root `runelite-plugin.properties` declares `build=standard`; the root icon is 36×32, inside the
-Hub's 48×72. See the Hub's
+The root `runelite-plugin.properties` declares `build=standard`. The root icon is the ring of
+wealth's item picture, 32×32, inside the Hub's 48×72. See the Hub's
 [submission instructions](https://github.com/runelite/plugin-hub#submitting-a-plugin).
 
 ## Reviewer notes
 
 The plugin reads loot, chat and hitsplat events and three game values (the Slayer task's counter,
 the six Barrows brothers' killed flags and the easy Kourend & Kebos diary), keeps a kill log in its
-own RuneLite config group, `mapdropluck`, under the RuneScape profile, and draws a sidebar card. It
-takes no game action and sends nothing over the network.
+own RuneLite config group, `mapdropluck`, under the RuneScape profile, and draws a sidebar card and
+one `InfoBox` while a monster with rated drops is being killed. It takes no game action and sends
+nothing over the network.
 
 Two things touch OSRS Map Companion, by the same author:
 
@@ -53,7 +54,6 @@ outside it.
 
 ## Before submission
 
-- [ ] Choose the plugin's icon. `icon.png` is a stand-in, the Hellpuppy's item picture.
 - [ ] Read the description and tags as a player searching the Hub would: `description=` and `tags=`
       in `runelite-plugin.properties`, and the same on `DropLuckPlugin`'s `@PluginDescriptor`.
 - [ ] Run `./gradlew clean build -PruneLiteVersion=1.13.4` from a clean checkout.

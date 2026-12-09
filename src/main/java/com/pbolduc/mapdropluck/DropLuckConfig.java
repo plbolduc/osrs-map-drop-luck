@@ -30,7 +30,7 @@ import net.runelite.client.config.ConfigGroup;
 import net.runelite.client.config.ConfigItem;
 
 /**
- * The plugin's one setting, and the group its kill log is kept under.
+ * The plugin's settings, and the group its kill log is kept under.
  *
  * <p>{@link #GROUP} is a wire format: it is where every player's log lives, so renaming it loses
  * every log. It is not the companion's {@code mapcompanion}, which still holds the log this plugin
@@ -44,12 +44,21 @@ public interface DropLuckConfig extends Config
 	@ConfigItem(
 		keyName = "dropLuckChat",
 		name = "Drop luck in chat",
-		description =
-			"When a drop with a known rate lands, add one line to the game chat saying how lucky it was: "
-			+ "\"Abyssal whip after 780 kills — drier than 78% of players.\" Nothing leaves this computer.",
+		description = "When a rare drop lands, say in chat how lucky it was.",
 		position = 1
 	)
 	default boolean dropLuckChat()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "infoBox",
+		name = "On-screen box",
+		description = "While you kill a monster with rare drops, show the kills since the last one.",
+		position = 2
+	)
+	default boolean infoBox()
 	{
 		return true;
 	}

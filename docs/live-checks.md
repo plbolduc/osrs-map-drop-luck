@@ -19,6 +19,10 @@ against this plugin yet: the human performs every login and game action, with `.
 - [ ] Log out with the sidebar open: it asks you to log in, and the forget button goes. Hop and load
       a new area: it does not flicker to that line.
 - [ ] Fold the card, restart RuneLite: it opens folded.
+- [ ] Kill a monster with rated drops: the box appears with its count, and its tooltip reads as the
+      card does. Stop for ten minutes, or kill something with no rated drops: it goes. Turn
+      *On-screen box* off: it goes at once.
+- [ ] Install beside a companion with a log: one chat line says the history came across, and only once.
 
 ## Carried over from the companion
 
