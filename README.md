@@ -1,21 +1,23 @@
 # OSRS Map Drop Luck
 
-See how lucky or dry you are on the monster you are killing, with the wiki's drop rates.
+Are you lucky or dry? See it for every boss, raid and monster you kill.
 
 <p>
   <img src="docs/mockups/sidebar-drop-luck.png" width="225" alt="Drop luck for Nex after 212 recorded kills: Any unique first, 1 in 43 plus 10% as MVP, three had and marked Dry, then each unique with its wiki rate and how many you have had. Under them: Dry, overall and now; had 3 where about 5.4 is usual; 75 kills since the last, drier than 86% of players; a 93% chance in the next 100 kills.">
   <img src="docs/mockups/sidebar-drop-luck-list.png" width="225" alt="All monsters, each boss with its icon: Nex marked Dry now, the Abyssal demon with its whip, Barrows and Cerberus marked Very dry now, and Vorkath with nothing yet.">
 </p>
 
-- **Every rare drop** with its wiki rate, how many you have had, and how your luck compares with
-  other players.
-- **Your chance ahead**: the odds of a drop in your next 100 kills, or the rest of your Slayer task.
-- **Every monster you have killed**, sorted by most recent, most killed or driest.
-- **Bosses, raids and minigames**: group bosses count your share of each kill, and Barrows, the
-  Gauntlet, Tempoross, Wintertodt, the Chambers of Xeric and the Tombs of Amascut count too.
+- **Bosses**, team ones too: at Nex, Yama, the Hueycoatl, Callisto, Venenatis and Vet'ion, a kill you
+  share counts as your share of the damage.
+- **Raids and minigames**: the Chambers of Xeric and the Tombs of Amascut, priced by your points,
+  plus Barrows, the Gauntlet, Tempoross and Wintertodt.
+- **Slayer**: on a task, your chance over the kills you have left, and task-boosted drops at their
+  better rate.
+- **Pets** count too.
 
-While you kill, a small box shows the kills since your last drop, and a chat line says how lucky a
-rare drop was.
+For each rare drop: how many you have had against how many is usual, how you compare with other
+players, and your chance in the next 100 kills. While you kill, a small box shows the kills
+since your last drop, and when a rare drop lands, a chat line says how lucky it was.
 
 <p>
   <img src="docs/mockups/infobox-drop-luck.png" width="253" alt="The box over the game: the vambraces picture with 75 in amber, and its tooltip: Nex, Any unique, 75 kills since the last, drier than 86% of players.">
