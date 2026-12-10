@@ -1,4 +1,4 @@
-# OSRS Map Drop Luck
+# Drop Luck
 
 Are you lucky or dry? See it for every boss, raid and monster you kill.
 

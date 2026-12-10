@@ -1,5 +1,5 @@
 /*
- * OSRS Map Drop Luck — RuneLite plugin build.
+ * Drop Luck — RuneLite plugin build.
  *
  * This is the local development build: tests and the game launcher need tasks that the shipped
  * plugin does not. The Hub's `build=standard` replaces this file with

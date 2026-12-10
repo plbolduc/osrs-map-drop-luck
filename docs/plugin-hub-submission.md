@@ -18,7 +18,7 @@ release that stops keeping its own log follows only once this one is live, as
    ```
 
    No `warning=`: the plugin makes no network request, which `OfflineTest` holds it to.
-4. Open a PR titled **Add OSRS Map Drop Luck**. Its description is public, so keep it short: what the
+4. Open a PR titled **Add Drop Luck**. Its description is public, so keep it short: what the
    plugin does in a line, and that it is Drop luck moving out of OSRS Map Companion, which reads its
    history once and hands it totals through `PluginMessage`. Validation results and live checks stay
    in this repository.
