@@ -80,8 +80,8 @@ import net.runelite.client.util.ImageUtil;
  * companion the totals, and the companion's own sharing settings decide the rest.
  */
 @PluginDescriptor(
-	name = "OSRS Map Drop Luck",
-	description = "How lucky or dry you are on the monster you are killing, with sourced drop odds, the chance over your next kills and a chat line when a rare drop lands",
+	name = "Drop Luck",
+	description = "How lucky or dry you are on every boss, raid and monster you kill, with your chance over the next kills and a chat line when a rare drop lands",
 	tags = {"loot", "drops", "luck", "dry", "dryness", "boss", "pet", "collection log", "slayer", "raids"}
 )
 public class DropLuckPlugin extends Plugin
