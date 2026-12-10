@@ -20,3 +20,11 @@ Jagex — icon
 icon.png and src/main/resources/icon.png are the ring of wealth's inventory picture from Old
 School RuneScape. Old School RuneScape and its art are the property of Jagex Ltd.; this plugin is not
 affiliated with or endorsed by Jagex.
+
+
+Jagex — pictures in docs/
+-------------------------
+
+The item pictures and boss icons in docs/mockups and docs/review-evidence are the game's own, and
+docs/mockups/osrs-map-drop-luck.png shows osrs-map.com over the game's world map. They illustrate
+the plugin and are not part of it. Old School RuneScape and its art are the property of Jagex Ltd.
