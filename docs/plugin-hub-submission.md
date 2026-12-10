@@ -1,6 +1,7 @@
 # Plugin Hub submission
 
-**Not submitted yet.** This plugin is Drop luck moved out of OSRS Map Companion, so the companion has
+**Submitted 10 December 2026** as [runelite/plugin-hub#22172](https://github.com/runelite/plugin-hub/pull/22172), at
+`33fc029`; the Hub's build passed. This plugin is Drop luck moved out of OSRS Map Companion, so the companion has
 room to grow under the size the Hub reviews automatically. It goes to the Hub first; the companion's
 release that stops keeping its own log follows only once this one is live, as
 [Companion bridge](companion-bridge.md#release-order) explains.
@@ -18,10 +19,8 @@ release that stops keeping its own log follows only once this one is live, as
    ```
 
    No `warning=`: the plugin makes no network request, which `OfflineTest` holds it to.
-4. Open a PR titled **Add Drop Luck**. Its description is public, so keep it short: what the
-   plugin does in a line, and that it is Drop luck moving out of OSRS Map Companion, which reads its
-   history once and hands it totals through `PluginMessage`. Validation results and live checks stay
-   in this repository.
+4. Open a PR titled **Add Drop Luck**. Its description only describes the plugin, in a sentence, with
+   the source link: the reviewers read the code, and the notes below are for them here.
 5. Address reviewer feedback here, then update `commit=` in the same Hub PR.
 
 The root `runelite-plugin.properties` declares `build=standard`. The root icon is the ring of
