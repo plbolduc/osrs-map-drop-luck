@@ -4,11 +4,11 @@
 ## Building and running
 
 ```sh
-./gradlew clean build -PruneLiteVersion=1.13.4
+./gradlew clean build -PruneLiteVersion=1.13.10
 ./gradlew runClient
 ```
 
-On Windows use `gradlew.bat`; PowerShell needs `'-PruneLiteVersion=1.13.4'` quoted. The build
+On Windows use `gradlew.bat`; PowerShell needs `'-PruneLiteVersion=1.13.10'` quoted. The build
 fetches a Java 11 toolchain, and the Plugin Hub uses its own standard build and client version.
 Do not compile with a newer JDK yourself: Lombok fails on it with an error about javac internals
 rather than the version. `.github/workflows/ci.yml` runs the same build on every push, and on a
