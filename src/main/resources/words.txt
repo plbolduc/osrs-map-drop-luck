@@ -20,5 +20,8 @@ luck.loggedOut=Log in to see your drop luck.
 # DropLuckPlugin: the one line after a character's history is copied.
 luck.copied=Your kill history came over from OSRS Map Companion.
 
+# DropLuckPlugin: once a session, when a Tombs of Amascut team raid could not be counted.
+luck.teamTombs=Team Tombs raids count with the Tombs of Amascut plugin on.
+
 # DropLuckPlugin: Forget kill log.
 settings.forgetLoot=Forget every kill and drop for this character?\n\nThis cannot be undone.

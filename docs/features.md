@@ -43,7 +43,7 @@ the chest, each worth its own chance: your points over the team's, the team's po
 Tombs the raid level. A raid row reads *Depends on points* until a raid is counted, then the average
 rate of the raids you did. A Chambers raid is read at its end, so a raid the plugin missed the end of
 is not counted; a Tombs team raid counts only with the Tombs of Amascut plugin on, which shares the
-team's points. Theatre of Blood is not counted: its points never reach the client.
+team's points, and the first team raid it misses in a session says so in chat. Theatre of Blood is not counted: its points never reach the client.
 A destroyed Araxxor corpse is not a kill,
 and a lizardman shaman in the Chambers of Xeric is not counted. An awakened Desert Treasure II
 boss is its own monster, at three times the unique odds, and a fight in the quest is not counted.

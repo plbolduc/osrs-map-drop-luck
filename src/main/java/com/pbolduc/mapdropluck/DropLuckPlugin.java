@@ -145,6 +145,8 @@ public class DropLuckPlugin extends Plugin
 	private int pickpocketTick = -1;
 	/** Whether a character is logged in, for the sidebar on Swing's thread. */
 	private volatile boolean loggedIn;
+	/** Whether this session has said how team Tombs raids are counted. Client thread. */
+	private boolean toldTeamTombs;
 	/** The tick the player last logged in on. Client thread. */
 	private int loginTick = Integer.MIN_VALUE / 2;
 
@@ -254,6 +256,12 @@ public class DropLuckPlugin extends Plugin
 				break;
 			case RaidOdds.AMASCUT:
 				announce(rewards.amascutChest(event.getItems(), event.getMetadata()));
+				/* Once a session: a team raid not counted says how to have it counted, where nothing else would. */
+				if (rewards.takeTeamUncounted() && !toldTeamTombs)
+				{
+					toldTeamTombs = true;
+					say(Words.of("luck.teamTombs"));
+				}
 				break;
 			default:
 		}

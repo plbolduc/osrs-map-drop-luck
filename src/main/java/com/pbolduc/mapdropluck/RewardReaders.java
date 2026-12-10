@@ -92,6 +92,8 @@ class RewardReaders
 	private int amascutPersonal;
 	@Nullable
 	private int[] amascutShared;
+	/** A team raid went uncounted for want of its total, not yet said; see {@link #takeTeamUncounted}. */
+	private boolean teamUncounted;
 
 	@Inject
 	RewardReaders(LootLog log)
@@ -204,6 +206,7 @@ class RewardReaders
 		Integer team = raid == null || personal <= 0 ? null : amascutTeam(raid[1], personal, shared);
 		if (team == null)
 		{
+			teamUncounted |= raid != null && raid[1] > 1 && personal > 0 && shared == null;
 			return log.noteEvent(RaidOdds.AMASCUT);
 		}
 		int level = raid[0];
@@ -235,6 +238,17 @@ class RewardReaders
 			return shared[0] - AMASCUT_START * size;
 		}
 		return null;
+	}
+
+	/**
+	 * Whether a team raid went uncounted because no plugin shared its total, once: the plugin then says
+	 * how to have them counted. A raid that disagreed with a shared total is not this, nor one alone.
+	 */
+	boolean takeTeamUncounted()
+	{
+		boolean was = teamUncounted;
+		teamUncounted = false;
+		return was;
 	}
 
 	/** A new character or a reload: nothing read for the last one prices anything for this one. */

@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import net.runelite.client.events.ServerNpcLoot;
@@ -191,6 +192,8 @@ public class RewardReadersTest
 		rewards.amascutPoints(20_000);
 		rewards.amascutChest(items(FANG), new int[] {400, 3, 0});
 		assertNull("a team's total was never sent", monster(RaidOdds.AMASCUT));
+		assertTrue("which the player is told how to fix", rewards.takeTeamUncounted());
+		assertFalse("once", rewards.takeTeamUncounted());
 
 		Map<String, Object> shared = new HashMap<>();
 		shared.put("totalPoints", 75_000);
@@ -200,6 +203,10 @@ public class RewardReadersTest
 		rewards.amascutChest(items(FANG), new int[] {400, 3, 0});
 		assertEquals(1, monster(RaidOdds.AMASCUT).kills);
 		assertEquals(1, drop(RaidOdds.AMASCUT, "Osmumten's fang").obtained);
+		assertFalse("a team counted needs no telling", rewards.takeTeamUncounted());
+		rewards.amascutPoints(20_000);
+		rewards.amascutChest(items(FANG), new int[] {400, 1, 0});
+		assertFalse("nor a raid alone", rewards.takeTeamUncounted());
 
 		assertEquals(Integer.valueOf(20_000), RewardReaders.amascutTeam(1, 20_000, null));
 		assertEquals("net, as the game's", Integer.valueOf(60_000), RewardReaders.amascutTeam(3, 20_000, new int[] {60_000, 20_000}));
