@@ -112,9 +112,41 @@ public final class ReadmeShot
 		}
 	}
 
+	/**
+	 * Item pictures from the kept sprites, and a boss's icon from the game's own, exported from a game
+	 * cache by the sprite the hiscores name ({@link MonsterIcons}) and kept beside them as
+	 * {@code boss-<sprite>.png}: which monsters have one is the plugin's real answer.
+	 */
 	private DropLuckPanel.Pictures pictures()
 	{
-		return (itemId, loaded) -> sprite(itemId);
+		return new DropLuckPanel.Pictures()
+		{
+			@Override
+			public BufferedImage image(int itemId, Runnable loaded)
+			{
+				return sprite(itemId);
+			}
+
+			@Override
+			public boolean hasMonster(String npc)
+			{
+				return MonsterIcons.spriteFor(npc) != null;
+			}
+
+			@Override
+			public void monster(String npc, JLabel label)
+			{
+				File file = new File(sprites, "boss-" + MonsterIcons.spriteFor(npc) + ".png");
+				try
+				{
+					label.setIcon(new ImageIcon(ImageIO.read(file)));
+				}
+				catch (Exception e)
+				{
+					throw new IllegalStateException("no icon for " + npc + " (" + file.getName() + ")", e);
+				}
+			}
+		};
 	}
 
 	/** {@code n} kills of {@code npc}, each a minute apart, with {@code drops} landing on the kills named. */

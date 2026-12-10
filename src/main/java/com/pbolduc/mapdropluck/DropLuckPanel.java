@@ -34,6 +34,7 @@ import javax.annotation.Nullable;
 import javax.swing.border.*;
 import javax.swing.*;
 import net.runelite.client.game.ItemManager;
+import net.runelite.client.game.SpriteManager;
 import net.runelite.client.ui.*;
 import net.runelite.client.ui.components.IconTextField;
 import net.runelite.client.util.*;
@@ -97,15 +98,71 @@ final class DropLuckPanel extends JPanel
 		@Nullable
 		BufferedImage image(int itemId, Runnable loaded);
 
-		static Pictures of(ItemManager items)
+		/** Whether the monster has an icon of its own, which {@link #monster} puts beside its name. */
+		default boolean hasMonster(String npc)
 		{
-			return (itemId, loaded) ->
+			return false;
+		}
+
+		/** Give {@code label} the monster's icon, now or once the game's sprite has loaded. */
+		default void monster(String npc, JLabel label)
+		{
+		}
+
+		static Pictures of(ItemManager items, SpriteManager sprites)
+		{
+			return new Pictures()
 			{
-				AsyncBufferedImage image = items.getImage(itemId);
-				image.onLoaded(loaded);
-				return image;
+				@Override
+				public BufferedImage image(int itemId, Runnable loaded)
+				{
+					AsyncBufferedImage image = items.getImage(itemId);
+					image.onLoaded(loaded);
+					return image;
+				}
+
+				@Override
+				public boolean hasMonster(String npc)
+				{
+					return MonsterIcons.spriteFor(npc) != null;
+				}
+
+				@Override
+				public void monster(String npc, JLabel label)
+				{
+					Integer sprite = MonsterIcons.spriteFor(npc);
+					if (sprite != null)
+					{
+						sprites.addSpriteTo(label, sprite, 0);
+					}
+				}
 			};
 		}
+	}
+
+	/** A monster's icon is the game's boss icon, 25px; its name sits this much right of the icon's edge. */
+	static final int MONSTER_ICON = 25;
+	private static final int MONSTER_GAP = 5;
+
+	/**
+	 * A monster's name, with its icon to the left where it has one. The icon's room is held from the
+	 * start, so a sprite still loading does not move the name or the rows under it when it arrives.
+	 */
+	private JLabel monsterName(String npc, int width, boolean large)
+	{
+		boolean icon = pictures != null && pictures.hasMonster(npc);
+		JLabel name = wrapped(npc, width - (icon ? MONSTER_ICON + MONSTER_GAP : 0), Color.WHITE);
+		if (large)
+		{
+			regular(name);
+		}
+		if (icon)
+		{
+			name.setIcon(new ImageIcon(new BufferedImage(MONSTER_ICON, MONSTER_ICON, BufferedImage.TYPE_INT_ARGB)));
+			name.setIconTextGap(MONSTER_GAP);
+			pictures.monster(npc, name);
+		}
+		return name;
 	}
 
 	private final LootLog log;
@@ -356,7 +413,7 @@ final class DropLuckPanel extends JPanel
 		 * Wrapped and not bold: RuneLite's font has no bold face, so a derived bold is drawn wider
 		 * than it is measured and "Abyssal demon" lost its last letter.
 		 */
-		JLabel name = regular(wrapped(monster.npc, TEXT_WIDTH - (foldable ? fold.getPreferredSize().width + 4 : 0), Color.WHITE));
+		JLabel name = monsterName(monster.npc, TEXT_WIDTH - (foldable ? fold.getPreferredSize().width + 4 : 0), true);
 		if (foldable)
 		{
 			name.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
@@ -597,19 +654,12 @@ final class DropLuckPanel extends JPanel
 		add(space(4));
 		add(search);
 		add(space(4));
-		JPanel sorts = new JPanel(new GridLayout(1, 3, 2, 0));
+		JPanel sorts = new JPanel(new GridLayout(1, 3, 0, 0));
 		sorts.setBackground(DARK_GRAY_COLOR);
 		for (Sort option : Sort.values())
 		{
-			JButton button = new JButton(option.label);
-			small(button);
-			button.setMargin(new Insets(1, 2, 1, 2));
+			JButton button = tab(option.label, option == sort);
 			button.setFocusable(false);
-			button.setForeground(option == sort ? Color.WHITE : LIGHT_GRAY_COLOR);
-			if (option == sort)
-			{
-				button.setBorder(BorderFactory.createLineBorder(BRAND_ORANGE));
-			}
 			button.addActionListener(e ->
 			{
 				sort = option;
@@ -712,7 +762,7 @@ final class DropLuckPanel extends JPanel
 		JLabel meta = label(DropLuckView.listMeta(monster, now), LIGHT_GRAY_COLOR);
 		meta.setVerticalAlignment(SwingConstants.TOP);
 		row.add(fill(bar(4, DARK_GRAY_COLOR, null,
-			wrapped(monster.npc, WIDTH - 4 - 4 - meta.getPreferredSize().width, Color.WHITE), meta)));
+			monsterName(monster.npc, WIDTH - 4 - 4 - meta.getPreferredSize().width, false), meta)));
 		JPanel icons = new JPanel(new FlowLayout(FlowLayout.LEFT, 3, 3));
 		icons.setBackground(DARK_GRAY_COLOR);
 		Standing standing = DropLuckView.standing(monster, pin);

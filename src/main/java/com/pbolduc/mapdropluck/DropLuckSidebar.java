@@ -26,6 +26,7 @@
 package com.pbolduc.mapdropluck;
 
 import java.awt.BorderLayout;
+import java.awt.FlowLayout;
 import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
 import javax.swing.*;
@@ -60,7 +61,7 @@ final class DropLuckSidebar extends PluginPanel
 	/** The log belongs to a character, so with none logged in there is nothing to show yet, not nothing counted. */
 	private final JLabel loggedOut = wrapped(Words.of("luck.loggedOut"), ColorScheme.LIGHT_GRAY_COLOR, TEXT_WIDTH);
 	private final BooleanSupplier loggedIn;
-	private final JButton forget = smallButton("Forget kill log");
+	private final JButton forget = quietButton("Forget kill log");
 	/** Everything counted, in a few words: the card shows one monster, and this is the rest. */
 	private final JLabel counted = label(ColorScheme.LIGHT_GRAY_COLOR);
 	private final JPanel foot = column();
@@ -92,7 +93,10 @@ final class DropLuckSidebar extends PluginPanel
 		page.add(gap(10));
 		foot.add(counted);
 		foot.add(gap(4));
-		foot.add(fill(row(DARK_GRAY_COLOR, forget), DARK_GRAY_COLOR));
+		JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+		right.setBackground(DARK_GRAY_COLOR);
+		right.add(forget);
+		foot.add(fill(right, DARK_GRAY_COLOR));
 		page.add(foot);
 		add(page, BorderLayout.NORTH);
 		forget.setToolTipText("Forget this character's kills and drops");

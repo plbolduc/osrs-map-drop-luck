@@ -167,7 +167,7 @@ tasks.register('readmeShots', JavaExec) {
     dependsOn testClasses
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'com.pbolduc.mapdropluck.ReadmeShot'
-    systemProperty 'swing.defaultlaf', 'com.pbolduc.mapdropluck.SidebarLookAndFeel'
+    systemProperty 'swing.defaultlaf', 'net.runelite.client.ui.laf.RuneLiteLAF'
     args = [file('docs/mockups').absolutePath, file('docs/review-evidence/readme-2026-12-09/sprites').absolutePath]
     javaLauncher = javaToolchains.launcherFor(java.toolchain)
 }

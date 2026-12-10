@@ -61,6 +61,7 @@ import net.runelite.client.events.PluginMessage;
 import net.runelite.client.events.RuneScapeProfileChanged;
 import net.runelite.client.events.ServerNpcLoot;
 import net.runelite.client.game.ItemManager;
+import net.runelite.client.game.SpriteManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.plugins.PluginManager;
@@ -120,6 +121,8 @@ public class DropLuckPlugin extends Plugin
 	@Inject
 	private ItemManager itemManager;
 	@Inject
+	private SpriteManager spriteManager;
+	@Inject
 	private PluginManager pluginManager;
 	@Inject
 	private DropLuckConfig config;
@@ -173,7 +176,7 @@ public class DropLuckPlugin extends Plugin
 				configManager.setConfiguration(DropLuckConfig.GROUP, DropLuckPanel.FOLDED, folded);
 			}
 		};
-		panel = new DropLuckSidebar(lootLog, DropLuckPanel.Pictures.of(itemManager), fold, () -> loggedIn, this::confirmForget);
+		panel = new DropLuckSidebar(lootLog, DropLuckPanel.Pictures.of(itemManager, spriteManager), fold, () -> loggedIn, this::confirmForget);
 		BufferedImage icon = ImageUtil.loadImageResource(getClass(), "/icon.png");
 		navButton = NavigationButton.builder()
 			.tooltip("Drop luck")
