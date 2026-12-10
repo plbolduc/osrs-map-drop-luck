@@ -28,7 +28,9 @@ package com.pbolduc.mapdropluck;
 import java.awt.*;
 import javax.annotation.Nullable;
 import javax.swing.*;
+import javax.swing.border.CompoundBorder;
 import javax.swing.border.EmptyBorder;
+import javax.swing.border.MatteBorder;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.Document;
@@ -213,6 +215,38 @@ final class Sidebar
 		JButton button = small(new JButton(text));
 		button.setMargin(new Insets(1, 6, 1, 6));
 		return button;
+	}
+
+	/**
+	 * One of a few choices, drawn as a tab: its words, and under the chosen one an orange line, as
+	 * RuneLite's own tabs mark theirs. A box each drew three buttons where one question was asked.
+	 */
+	static JButton tab(String text, boolean chosen)
+	{
+		JButton tab = bare(small(new JButton(text)), 0, 0, 0);
+		tab.setHorizontalAlignment(SwingConstants.CENTER);
+		tab.setBorder(new CompoundBorder(new MatteBorder(0, 0, 2, 0, chosen ? ColorScheme.BRAND_ORANGE : ColorScheme.DARKER_GRAY_COLOR),
+			new EmptyBorder(3, 0, 3, 0)));
+		/* bare() stops a border being painted, which here is the line itself. */
+		tab.setBorderPainted(true);
+		hover(tab, chosen ? Color.WHITE : ColorScheme.LIGHT_GRAY_COLOR, Color.WHITE);
+		return tab;
+	}
+
+	/** An action seldom wanted and not undone, so not a bar across the page: grey words, red under the pointer. */
+	static JButton quietButton(String text)
+	{
+		JButton button = bare(small(new JButton(text)), 2, 0, 2);
+		hover(button, ColorScheme.LIGHT_GRAY_COLOR, ColorScheme.PROGRESS_ERROR_COLOR);
+		return button;
+	}
+
+	/** Words in {@code out}, and in {@code in} while the pointer is over them. */
+	private static void hover(AbstractButton button, Color out, Color in)
+	{
+		button.setForeground(out);
+		button.setRolloverEnabled(true);
+		button.getModel().addChangeListener(e -> button.setForeground(button.getModel().isRollover() ? in : out));
 	}
 
 	/** A button that reads as a line of text, for a fold's own opener. */
