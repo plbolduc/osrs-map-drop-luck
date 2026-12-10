@@ -257,7 +257,7 @@ final class DropLuckView
 	/** "Slayer task · 143 left · 1,024 recorded kills", or the last kill's age. */
 	static String context(Monster monster, boolean isNow, @Nullable Integer taskLeft, long now)
 	{
-		String kills = count(monster.kills) + (monster.solo ? " solo " : " recorded ") + monster.unit + (monster.kills == 1 ? "" : "s")
+		String kills = count(monster.kills) + (monster.solo ? " solo " : " recorded ") + (monster.kills == 1 ? monster.unit : plural(monster.unit))
 			+ (monster.shared > 0 ? ", " + count(monster.shared) + " shared" : "");
 		if (isNow && taskLeft != null)
 		{
@@ -267,19 +267,30 @@ final class DropLuckView
 		{
 			return "Killing now · " + kills;
 		}
-		String last = "chest".equals(monster.unit) ? "Last opened " : "run".equals(monster.unit) ? "Last claimed " : "Last killed ";
+		String last = "chest".equals(monster.unit) ? "Last opened " : "run".equals(monster.unit) ? "Last claimed "
+			: "search".equals(monster.unit) ? "Last searched " : "raid".equals(monster.unit) ? "Last completed " : "Last killed ";
 		return monster.lastKillMs > 0 ? last + ago(now - monster.lastKillMs) + " · " + kills : kills;
 	}
 
 	/**
 	 * A drop row's second line: its rate as the wiki prints it, knowing whether the next kill gets
 	 * the better one. "Any unique" names the MVP's bonus the one time: "1 in 43, +10% as MVP".
+	 *
+	 * <p>A raid has no one rate: its points set each raid's chance. Its row says the rate the raids
+	 * counted averaged — the one rate that would have given the same chance over them — and before any
+	 * were counted, that the points decide. The table's own figure is a reference raid's, which no
+	 * player has. The map's {@code rowDetail}, rule for rule.
 	 */
 	static String rowDetail(Monster monster, Drop drop, boolean boostedNow)
 	{
 		if (drop.oneIn == null)
 		{
 			return drop.obtained == 0 ? "Not had yet" : units(monster, drop.sinceLast) + " since the last";
+		}
+		if ("raid".equals(monster.unit))
+		{
+			return drop.sharedWatched == 0 || drop.shareWatched == 0 ? "Depends on points"
+				: DropOdds.rateLine(Rate.of(-1 / Math.expm1(worthPerKill(drop) * Math.log1p(-1 / drop.oneIn))), false, 1);
 		}
 		String line = DropOdds.rateLine(drop.rate(), boostedNow, drop.mvp);
 		return ANY.equals(drop.item) && drop.mvp > 1 ? line + ", +" + Math.round((drop.mvp - 1) * 100) + "% as MVP" : line;
@@ -363,7 +374,7 @@ final class DropLuckView
 		boolean noWait = drop.sinceLast == 0;
 		double drierThan = noWait ? -1 : DropOdds.within(rate, drop.sinceKills());
 		String comparison = !noWait ? DropOdds.waitSoFar(drop.sinceKills(), rate)
-			: drop.obtained > 0 ? "it came with the last " + monster.unit : "no " + monster.unit + "s counted for it yet";
+			: drop.obtained > 0 ? "it came with the last " + monster.unit : "no " + plural(monster.unit) + " counted for it yet";
 		String boost = ahead != rate.oneIn ? " " + rate.boostLabel : "";
 		String aheadLabel = taskAhead ? "Rest of this Slayer task (" + count(taskLeft) + " kills)"
 			: "Next " + units(monster, 100) + boost;
@@ -524,10 +535,16 @@ final class DropLuckView
 		return drop.item + ": " + units(monster, drop.sinceLast) + (drop.obtained > 0 ? " since the last" : " without one");
 	}
 
-	/** "1 kill", "12 chests", "3 runs": a count of what the monster's tally counts. */
+	/** "1 kill", "12 chests", "3 searches": a count of what the monster's tally counts. */
 	static String units(Monster monster, long n)
 	{
-		return count(n) + " " + monster.unit + (n == 1 ? "" : "s");
+		return count(n) + " " + (n == 1 ? monster.unit : plural(monster.unit));
+	}
+
+	/** "kills", "chests", "searches": more than one of a unit. The map's {@code plural}. */
+	static String plural(String unit)
+	{
+		return "search".equals(unit) ? "searches" : unit + "s";
 	}
 
 	/** "1,024 kills · 2 h ago". */
@@ -588,7 +605,7 @@ final class DropLuckView
 		{
 			return null;
 		}
-		return drop.item + " after " + count(drop.wait) + (drop.first ? " recorded " : " ") + drop.unit + (drop.wait == 1 ? "" : "s")
+		return drop.item + " after " + count(drop.wait) + (drop.first ? " recorded " : " ") + (drop.wait == 1 ? drop.unit : plural(drop.unit))
 			+ " — " + DropOdds.waitComparison(drop.waitKills(), drop.rate()) + ".";
 	}
 }

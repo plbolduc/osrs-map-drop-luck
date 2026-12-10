@@ -368,16 +368,30 @@ public class LootLog
 		 * is Branda and Eldric, either of whom is looted, and Bran is rolled once a fight.
 		 */
 		List<String> from;
+		/** The name the game's loot arrives under, where not {@code npc}'s: the Grotesque Guardians' is Dusk's. */
+		String loot;
+		/**
+		 * What one count of the monster is, where not a kill: {@code "search"}, a reward pool searched
+		 * ({@link #recordSearches}), or {@code "raid"}, each priced by its own points ({@link #recordRaid},
+		 * {@link RaidOdds}). Neither is ever counted from a monster's loot.
+		 */
+		String unit;
 	}
 
 	/**
 	 * The name a kill is counted under: the game's, or for a monster priced by version the version
 	 * at its combat level — null where the table prices none at that level. The level is read only
-	 * for those, so every other monster is counted exactly as it was.
+	 * for those, so every other monster is counted exactly as it was. Loot that arrives under another
+	 * monster's name, Dusk's for the Grotesque Guardians, is counted under the table's name for it.
 	 */
 	@Nullable
 	private String versionOf(String game, NPCComposition npc)
 	{
+		String named = lootOf.get(key(game));
+		if (named != null)
+		{
+			return named;
+		}
 		Map<Integer, String> byLevel = versions.get(key(game));
 		return byLevel == null ? game : byLevel.get(npc.getCombatLevel());
 	}
@@ -446,7 +460,7 @@ public class LootLog
 		for (Rate rate : watched)
 		{
 			if (value.equals("kills".equals(field) ? rate.kills : "unless".equals(field) ? rate.unless
-				: "needs".equals(field) ? rate.needs : rate.where))
+				: "needs".equals(field) ? rate.needs : "unit".equals(field) ? rate.unit : rate.where))
 			{
 				return true;
 			}
@@ -469,6 +483,8 @@ public class LootLog
 	private final Map<String, String> fightOf = new HashMap<>();
 	/** Per monster name, the fight a kill of it is also a kill of: a Royal Titan's "Royal Titans"; see {@link Rate#from}. */
 	private final Map<String, String> wholeOf = new HashMap<>();
+	/** Per name loot arrives under, the monster it is counted as: Dusk's, the Grotesque Guardians; see {@link Rate#loot}. */
+	private final Map<String, String> lootOf = new HashMap<>();
 	/** The tick the game last said the player was the MVP of a fight. */
 	@Nullable
 	private Integer mvpAt;
@@ -711,6 +727,10 @@ public class LootLog
 				{
 					rate.from.forEach(member -> wholeOf.put(key(member), rate.npc));
 				}
+				if (rate.loot != null)
+				{
+					lootOf.put(key(rate.loot), rate.npc);
+				}
 				if (rate.level != null)
 				{
 					versions.computeIfAbsent(key(rate.game != null ? rate.game : rate.npc), k -> new HashMap<>())
@@ -832,8 +852,11 @@ public class LootLog
 			return notable;
 		}
 		List<Rate> watched = rates(name);
-		/* A Doom run is counted where it is claimed, worth every delve it went through: see recordEvent. */
-		if (watched.stream().anyMatch(rate -> rate.delves != null))
+		/*
+		 * A Doom run is counted where it is claimed, worth every delve it went through: see recordEvent.
+		 * A reward pool and a raid are counted from their own events, never from a monster's loot.
+		 */
+		if (watched.stream().anyMatch(rate -> rate.delves != null || rate.unit != null))
 		{
 			return with(notable, noteKill(name, watched, emptySet(), tick));
 		}
@@ -908,6 +931,69 @@ public class LootLog
 		}
 		return countKill(name, watched, items, rate -> rate.delves == null ? 1 : delveWorth(rate.delves, level), null,
 			client.getTickCount());
+	}
+
+	/**
+	 * Searches of a reward pool, each one roll at the table's rate per search: Tempoross's pool, the
+	 * Wintertodt cart. A Big-search is five in one receipt, which the game's own counter of rewards
+	 * left tells apart ({@link RewardReaders}); its loot comes with the last of them.
+	 *
+	 * @param searches how many searches the receipt covers, at least one
+	 */
+	public synchronized List<Notable> recordSearches(String name, Collection<ItemStack> items, int searches)
+	{
+		List<Rate> watched = tracked.get(key(name));
+		if (watched == null || items == null || searches < 1 || !anyRow(watched, "unit", "search")
+			|| !onOrdinaryWorld() || store.scopeKey() == null)
+		{
+			return emptyList();
+		}
+		ensureLoaded();
+		int tick = client.getTickCount();
+		for (int search = 1; search < Math.min(searches, MAX_SEARCHES); search++)
+		{
+			countKill(name, watched, emptyList(), rate -> 1, null, tick);
+		}
+		return countKill(name, watched, items, rate -> 1, null, tick);
+	}
+
+	/** The most searches one receipt is taken for: a Big-search is five, and a counter that leapt is not a receipt. */
+	static final int MAX_SEARCHES = 5;
+
+	/**
+	 * One raid, each row worth what this raid's chance at it was in reference raids — see
+	 * {@link RaidOdds#worth}. A chance of nothing, an item the raid could not give, is not counted for it.
+	 *
+	 * @param chance this raid's chance at a row's item, for the player; "Any unique" for any of them
+	 */
+	public synchronized List<Notable> recordRaid(String name, Collection<ItemStack> items,
+		java.util.function.ToDoubleFunction<String> chance)
+	{
+		List<Rate> watched = tracked.get(key(name));
+		if (watched == null || items == null || !anyRow(watched, "unit", "raid") || !onOrdinaryWorld() || store.scopeKey() == null)
+		{
+			return emptyList();
+		}
+		ensureLoaded();
+		List<Notable> drops = countKill(name, watched, items, rate -> RaidOdds.worth(chance.applyAsDouble(rate.item), rate.oneIn), null,
+			client.getTickCount());
+		/* A unique is counted twice, as itself and as any unique, and said once, as itself. */
+		if (drops.stream().anyMatch(drop -> drop.oneIn != null && !DropLuckView.ANY.equals(drop.item)))
+		{
+			drops.removeIf(drop -> DropLuckView.ANY.equals(drop.item));
+		}
+		return drops;
+	}
+
+	/**
+	 * A raid or a search seen without what pricing it needs — its points, how many searches — noted,
+	 * so a pet line has its kill, and not counted, as a shared kill of a boss priced for a player alone
+	 * is not.
+	 */
+	public synchronized List<Notable> noteEvent(String name)
+	{
+		List<Rate> watched = tracked.get(key(name));
+		return watched == null ? emptyList() : noteKill(name, watched, emptySet(), client.getTickCount());
 	}
 
 	/**
@@ -1044,18 +1130,20 @@ public class LootLog
 			{
 				continue;
 			}
-			Rate rate = rateFor(watched, item);
-			if (rate != null)
+			List<Rate> rows = ratesFor(watched, item);
+			if (!rows.isEmpty())
 			{
-				/*
-				 * A kill worth nothing to a row is one the row did not count, and what fell on it is not
-				 * counted either: a drop against no kills reads as the luckiest there is, and stays so.
-				 */
-				if (!counted.add(rate.item) || uncounted.contains(rate.item))
+				for (Rate rate : rows)
 				{
-					continue;
+					/*
+					 * A kill worth nothing to a row is one the row did not count, and what fell on it is not
+					 * counted either: a drop against no kills reads as the luckiest there is, and stays so.
+					 */
+					if (counted.add(rate.item) && !uncounted.contains(rate.item))
+					{
+						notable.add(rated(tally, name, rate, stack, unit(watched)));
+					}
 				}
-				notable.add(rated(tally, name, rate, stack, unit(watched)));
 			}
 			else if (judged && notables.notable(stack.getId()) && !notables.pet(stack.getId()))
 			{
@@ -1080,28 +1168,33 @@ public class LootLog
 		return notable;
 	}
 
-	/** The row an item counts under: its own, or the set it is a piece of. */
+	/** The row an item counts under: its own, else the set it is a piece of. */
 	@Nullable
 	private static Rate rateFor(List<Rate> watched, String item)
 	{
+		List<Rate> rows = ratesFor(watched, item);
+		return rows.isEmpty() ? null : rows.get(0);
+	}
+
+	/**
+	 * Every row an item counts under, its own first: a raid's twisted bow is a twisted bow, and one of
+	 * the raid's "Any unique" too.
+	 */
+	private static List<Rate> ratesFor(List<Rate> watched, String item)
+	{
+		List<Rate> rows = new ArrayList<>(2);
 		for (Rate candidate : watched)
 		{
 			if (candidate.item.equalsIgnoreCase(item))
 			{
-				return candidate;
+				rows.add(0, candidate);
 			}
-			if (candidate.pieces != null)
+			else if (candidate.pieces != null && candidate.pieces.stream().anyMatch(item::equalsIgnoreCase))
 			{
-				for (String piece : candidate.pieces)
-				{
-					if (piece.equalsIgnoreCase(item))
-					{
-						return candidate;
-					}
-				}
+				rows.add(candidate);
 			}
 		}
-		return null;
+		return rows;
 	}
 
 	/**
@@ -1707,6 +1800,13 @@ public class LootLog
 	/** What one of a monster's kills is: a Barrows "chest" opened, a Doom "run" claimed, else a "kill". */
 	private static String unit(List<Rate> watched)
 	{
+		for (Rate rate : watched)
+		{
+			if (rate.unit != null)
+			{
+				return rate.unit;
+			}
+		}
 		return anyRow(watched, "needs", "all-brothers") ? "chest" : watched.stream().anyMatch(rate -> rate.delves != null) ? "run" : "kill";
 	}
 

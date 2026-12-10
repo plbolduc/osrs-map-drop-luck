@@ -45,6 +45,7 @@ import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.HitsplatApplied;
 import net.runelite.api.events.ItemContainerChanged;
+import net.runelite.api.events.VarbitChanged;
 import net.runelite.api.gameval.InventoryID;
 import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.api.gameval.VarbitID;
@@ -80,7 +81,7 @@ import net.runelite.client.util.ImageUtil;
 @PluginDescriptor(
 	name = "OSRS Map Drop Luck",
 	description = "How lucky or dry you are on the monster you are killing, with sourced drop odds, the chance over your next kills and a chat line when a rare drop lands",
-	tags = {"loot", "drops", "luck", "dry", "dryness", "boss", "pet", "collection log", "slayer"}
+	tags = {"loot", "drops", "luck", "dry", "dryness", "boss", "pet", "collection log", "slayer", "raids"}
 )
 public class DropLuckPlugin extends Plugin
 {
@@ -130,6 +131,8 @@ public class DropLuckPlugin extends Plugin
 	private CompanionBridge bridge;
 	@Inject
 	private CompanionHistory history;
+	@Inject
+	private RewardReaders rewards;
 	@Inject
 	private InfoBoxManager infoBoxManager;
 
@@ -218,28 +221,82 @@ public class DropLuckPlugin extends Plugin
 	}
 
 	/**
-	 * Two reward events are priced: the Barrows chest with all six brothers dead, read from the
-	 * game's own killed flags, and the Doom of Mokhaiotl's claimed run, whose delve the loot tracker
-	 * passes.
+	 * The reward events the loot tracker reports: the Barrows chest with all six brothers dead, read
+	 * from the game's own killed flags; the Doom of Mokhaiotl's claimed run, whose delve the tracker
+	 * passes; the Tempoross and Wintertodt pools and the two raids' chests, which {@link RewardReaders}
+	 * prices from what the game showed before them.
 	 */
 	@Subscribe
 	public void onLootReceived(LootReceived event)
 	{
-		boolean barrows = "Barrows".equals(event.getName());
-		if (!barrows && !"Doom of Mokhaiotl".equals(event.getName()))
+		String name = event.getName();
+		if (name == null || event.getItems() == null)
 		{
 			return;
 		}
-		announce(lootLog.recordEvent(event.getName(), event.getItems(),
-			event.getMetadata() instanceof Integer ? (Integer) event.getMetadata() : null,
-			barrows && IntStream.of(BARROWS).allMatch(v -> client.getVarbitValue(v) > 0)));
+		int tick = client.getTickCount();
+		switch (name)
+		{
+			case "Barrows":
+			case "Doom of Mokhaiotl":
+				announce(lootLog.recordEvent(name, event.getItems(),
+					event.getMetadata() instanceof Integer ? (Integer) event.getMetadata() : null,
+					"Barrows".equals(name) && IntStream.of(BARROWS).allMatch(v -> client.getVarbitValue(v) > 0)));
+				break;
+			case RewardReaders.TEMPOROSS_RECEIPT:
+				rewards.searched(RewardReaders.TEMPOROSS, event.getItems(), tick);
+				break;
+			case RewardReaders.WINTERTODT_RECEIPT:
+				rewards.searched(RewardReaders.WINTERTODT, event.getItems(), tick);
+				break;
+			case RaidOdds.XERIC:
+				announce(rewards.xericChest(event.getItems()));
+				break;
+			case RaidOdds.AMASCUT:
+				announce(rewards.amascutChest(event.getItems(), event.getMetadata()));
+				break;
+			default:
+		}
 	}
 
-	/** Chat is read, never sent: the pickpocket line, the MVP line and the pet lines. */
+	/** The pools' counts of rewards left, and the Tombs' points the game sends as a raid ends. */
+	@Subscribe
+	public void onVarbitChanged(VarbitChanged event)
+	{
+		int tick = client.getTickCount();
+		if (event.getVarbitId() == VarbitID.TEMPOROSS_REWARDPERMITS)
+		{
+			rewards.counter(RewardReaders.TEMPOROSS, event.getValue(), tick);
+		}
+		else if (event.getVarbitId() == VarbitID.WINT_REWARD_POOL)
+		{
+			rewards.counter(RewardReaders.WINTERTODT, event.getValue(), tick);
+		}
+		else if (event.getVarpId() == VarPlayerID.TOA_PERSONAL_CONTRIBUTION)
+		{
+			rewards.amascutPoints(event.getValue());
+		}
+	}
+
+	/**
+	 * Chat is read, never sent: the pickpocket line, the MVP line, the pet lines, and the Chambers'
+	 * end and completion count. The raid's end is a clan notification, as RuneLite's raids plugin
+	 * reads it; the points are the ones it reads there too.
+	 */
 	@Subscribe
 	public void onChatMessage(ChatMessage event)
 	{
 		ChatMessageType type = event.getType();
+		if (type == ChatMessageType.FRIENDSCHATNOTIFICATION)
+		{
+			String line = CollectionItemCatalog.clean(event.getMessage());
+			if (line != null && line.startsWith(RewardReaders.XERIC_COMPLETE))
+			{
+				rewards.xericComplete(client.getVarbitValue(VarbitID.RAIDS_CLIENT_PARTYSCORE),
+					client.getVarpValue(VarPlayerID.RAIDS_PLAYERSCORE));
+			}
+			return;
+		}
 		if (type != ChatMessageType.GAMEMESSAGE && type != ChatMessageType.SPAM)
 		{
 			return;
@@ -261,6 +318,10 @@ public class DropLuckPlugin extends Plugin
 		if (message.contains("You were the MVP for this fight"))
 		{
 			lootLog.onMvpMessage(client.getTickCount());
+		}
+		if (message.startsWith("Your completed Chambers of Xeric"))
+		{
+			rewards.xericMode(message.startsWith("Your completed Chambers of Xeric Challenge Mode count is"));
 		}
 		if (PET_MESSAGES.contains(message))
 		{
@@ -299,6 +360,7 @@ public class DropLuckPlugin extends Plugin
 		lootLog.onTick(tick, client.getVarpValue(VarPlayerID.SLAYER_TARGET), client.getVarpValue(VarPlayerID.SLAYER_COUNT));
 		lootLog.saveIfDue();
 		catalog.onGameTick(tick);
+		announce(rewards.tick(tick));
 		bridge.tick(tick);
 		if (history.takeCopied())
 		{
@@ -361,6 +423,7 @@ public class DropLuckPlugin extends Plugin
 		clientThread.invoke(() ->
 		{
 			lootLog.reload();
+			rewards.reset();
 			bridge.changed();
 		});
 	}
@@ -380,6 +443,11 @@ public class DropLuckPlugin extends Plugin
 	public void onPluginMessage(PluginMessage event)
 	{
 		bridge.onPluginMessage(event);
+		if (RewardReaders.AMASCUT_PLUGIN.equals(event.getNamespace()) && RewardReaders.AMASCUT_POINTS.equals(event.getName())
+			&& event.getData() != null)
+		{
+			rewards.amascutShared(event.getData());
+		}
 	}
 
 	/**

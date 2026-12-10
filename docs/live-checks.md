@@ -78,3 +78,25 @@ against this plugin yet: the human performs every login and game action, with `.
       its vestige's progress, as two gold rings and the vestige itself do.
 - [ ] Drop luck at Zalcano: a kill alone counts, and its loot arrives as the NPC's loot (no build
       has seen Zalcano's yet); a kill where another player hit it does not.
+- [ ] Drop luck at the Gauntlet: opening the reward chest counts one kill of *Crystalline Hunllef*,
+      or *Corrupted Hunllef* after a corrupted run, with its seed rows. Unseen in a build: the
+      chest's loot arriving as `ServerNpcLoot` under those names, which two Hub plugins rely on.
+- [ ] Drop luck at the Grotesque Guardians: a kill counts once, under *Grotesque Guardians*, not
+      under *Dusk* and not twice. Its loot arrives as Dusk's; whether Noon's chat line comes beside
+      it, which is what counts the pet, no build has seen.
+- [ ] Drop luck at Tempoross: one search of the reward pool counts one search; a Big-search counts
+      five. Needs RuneLite's Loot Tracker on. Unseen: that `TEMPOROSS_REWARDPERMITS` falls by the
+      searches spent in the same tick as the receipt, and whether Tiny tempor's line comes beside
+      the search that rolled it.
+- [ ] Drop luck at Wintertodt: the reward cart as at Tempoross, from `WINT_REWARD_POOL`. A supply
+      crate counts nothing. A pyromancer piece counts under *Pyromancer outfit*.
+- [ ] Drop luck at the Chambers of Xeric: a raid counts when the chest is searched, priced by the
+      points read on *Congratulations - your raid is complete!* (a clan notification), and its mode
+      by the completion count that follows. Check a Challenge Mode raid as a raider who is not the
+      party's leader, and that a raid whose end was missed (the plugin turned on in the chest room)
+      counts nothing. A unique counts under its own row and *Any unique*, and chat says it once.
+- [ ] Drop luck at the Tombs of Amascut: a solo raid counts, priced by `TOA_PERSONAL_CONTRIBUTION`
+      and the raid level the loot tracker passes; a team raid counts only with the Tombs of Amascut
+      plugin on, whose `raidCompletedPoints` message carries the team's total. Unseen: whether that
+      total includes the 5,000 starting points (read from whether its personal figure matches the
+      game's), and whether the points varp still holds its value when the chest is opened.

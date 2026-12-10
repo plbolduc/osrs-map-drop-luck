@@ -54,8 +54,9 @@ its counts to the companion inside RuneLite, and the companion shares them as be
 - Pets count, a group boss counts your share of each kill, and Slayer-boosted drops use both rates.
   The full rules are in [docs/features.md](docs/features.md).
 - **Forget kill log** clears the character you are logged in as. It cannot be undone.
-- Raids and minigame chests are not counted yet; [docs/plan-raids.md](docs/plan-raids.md) says what
-  they need.
+- The Gauntlet, Tempoross and Wintertodt count too. The Chambers of Xeric and the Tombs of Amascut
+  count each raid by its points; a Tombs team raid needs the Tombs of Amascut plugin on. Tempoross,
+  Wintertodt, Barrows and the raids need RuneLite's Loot Tracker on. Theatre of Blood is not counted.
 
 ## Help and feedback
 

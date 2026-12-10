@@ -35,7 +35,16 @@ a fight, whichever titan you loot, so it is its own monster, **Royal Titans**, c
 you fought alone and looted or took pages from. A fight you sacrifice is not counted: it doubles
 the pet's chance, and the plugin cannot tell it from the rest. A Barrows chest
 counts when all six brothers died first, and a Doom of Mokhaiotl run counts when you claim it, worth every delve it went
-through. A destroyed Araxxor corpse is not a kill,
+through. The Gauntlet's chest counts as a kill of its Hunllef, and the Grotesque Guardians count
+under their own name though their loot arrives as Dusk's. A Tempoross or Wintertodt search counts
+as one search, and a Big-search as five, read from the game's count of rewards left; a Wintertodt
+supply crate does not count. A Chambers of Xeric or Tombs of Amascut raid counts when you search
+the chest, each worth its own chance: your points over the team's, the team's points, and for the
+Tombs the raid level. A raid row reads *Depends on points* until a raid is counted, then the average
+rate of the raids you did. A Chambers raid is read at its end, so a raid the plugin missed the end of
+is not counted; a Tombs team raid counts only with the Tombs of Amascut plugin on, which shares the
+team's points. Theatre of Blood is not counted: its points never reach the client.
+A destroyed Araxxor corpse is not a kill,
 and a lizardman shaman in the Chambers of Xeric is not counted. An awakened Desert Treasure II
 boss is its own monster, at three times the unique odds, and a fight in the quest is not counted.
 A vestige counts each of the three steps the game shows — a gold ring, two, then the vestige — as
