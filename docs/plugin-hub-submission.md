@@ -54,11 +54,30 @@ outside it.
 
 ## Before submission
 
-- [ ] Read the description and tags as a player searching the Hub would: `description=` and `tags=`
+- [x] Read the description and tags as a player searching the Hub would: `description=` and `tags=`
       in `runelite-plugin.properties`, and the same on `DropLuckPlugin`'s `@PluginDescriptor`.
-- [ ] Run `./gradlew clean build -PruneLiteVersion=1.13.4` from a clean checkout.
+- [x] Run `./gradlew clean build -PruneLiteVersion=1.13.10` from a clean checkout.
       Recheck the Hub's [current client version](https://github.com/runelite/plugin-hub/blob/master/runelite.version).
-- [ ] Verify production sources against the Hub's
+- [x] Verify production sources against the Hub's
       [standard template](https://github.com/runelite/plugin-hub-tooling/blob/v4/package/src/main/resources/net/runelite/pluginhub/packager/standard-build.gradle).
 - [ ] Run the checks under *This plugin's own* in [Live checks](live-checks.md) in a logged-in client.
-- [ ] Make the repository public and pin the pushed SHA.
+- [x] Make the repository public. Pin the SHA in the Hub file when submitting.
+
+## Standard build rehearsal
+
+On 10 December 2026, at `8620627`, against the Hub's `runelite.version` of 1.13.10 and
+plugin-hub-tooling `v4`:
+
+- `git archive` of the commit into a scratch folder, with the template's `standard-build.gradle` and
+  `standard-settings.gradle` copied over this repository's own. An init script stood in for the
+  Hub's `target_init.gradle`: the same pin of `client`, `runelite-api` and `http-api` to 1.13.10,
+  and a Java 11 toolchain, since this Gradle cannot itself run on Java 11 as the Hub's 8.10 does.
+  The Hub's API recorder was not run.
+- It built: `client -> 1.13.10`, Lombok 1.18.30, bytecode version 55 (Java 11), a 136 KB jar with
+  the same 64 entries as this repository's own build.
+- The compiled classes call nothing on the Hub's `disallowed-apis.txt`, and no thread, reflection
+  or network API: the only `java.lang.reflect` is the `Type` Gson reads the saved log by.
+- `./gradlew clean build -PruneLiteVersion=1.13.10`: 184 tests, none failed or skipped.
+- Every `.gradle` line is under 120 characters, and the icon is 1.8 KB.
+
+CI builds at 1.13.10 since, the Hub's version that day. Recheck both before submitting a later commit.

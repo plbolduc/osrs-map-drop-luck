@@ -4,7 +4,7 @@ Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before changing anything. Its section 
 change must keep** applies to every change here: what the Plugin Hub allows, which thread owns
 what, that nothing leaves the machine, and how to commit.
 
-- **Done means** `./gradlew clean build -PruneLiteVersion=1.13.4` passes, and a test added for a
+- **Done means** `./gradlew clean build -PruneLiteVersion=1.13.10` passes, and a test added for a
   fix fails when the fix is reverted.
 - **This plugin talks to no server.** `OfflineTest` holds it to that. Anything that would need the
   network belongs in OSRS Map Companion, through [the bridge](docs/companion-bridge.md).
