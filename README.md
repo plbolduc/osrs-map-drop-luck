@@ -28,9 +28,10 @@ since your last drop, and when a rare drop lands, a chat line says how lucky it 
 
 ## Works with osrs-map.com
 
-Add [OSRS Map Companion](https://github.com/plbolduc/osrs-map-companion) and your drop luck shows on
-[osrs-map.com](https://osrs-map.com) too, beside the map and on your phone. Without it, this plugin
-sends nothing anywhere: your kill log stays in RuneLite.
+[OSRS Map Companion](https://github.com/plbolduc/osrs-map-companion) can show its own log on
+[osrs-map.com](https://osrs-map.com) when you share loot. Drop Luck copies that history once
+per character. The logs then count separately. Kills recorded only in Drop Luck stay in
+RuneLite and won't appear on the website with the current Companion.
 
 <p>
   <img src="docs/mockups/osrs-map-drop-luck.png" width="600" alt="osrs-map.com with the companion connected: the Drop luck panel on Nex beside the world map, with each unique's rate, how many were had, and a 57% chance in the next 100 kills.">
@@ -42,7 +43,8 @@ sends nothing anywhere: your kill log stays in RuneLite.
   Companion comes across the first time you log in.
 - Tempoross, Wintertodt, Barrows and the raids need RuneLite's Loot Tracker plugin on. A Tombs of
   Amascut team raid needs the Tombs of Amascut plugin on. The Theatre of Blood is not counted.
-- **Forget kill log** clears the character you are logged in as. It cannot be undone.
+- **Forget kill log** clears this plugin's counts and pin for one character. Switching characters
+  or logging out while the question is open cancels it. There is no undo.
 - The full rules are in [docs/features.md](docs/features.md).
 
 ## Help and feedback

@@ -85,8 +85,9 @@ final class CompanionBridge
 
 	/** Set by the companion's hello on whichever thread posted it; read on the client thread. */
 	private volatile boolean listening;
-	/** Client thread only. */
-	private boolean changed = true;
+	/** A hello can arrive between ticks. The revision itself is read only on the client thread. */
+	private volatile boolean changed = true;
+	private long sentRevision;
 	private int sentTick = Integer.MIN_VALUE / 2;
 
 	@Inject
@@ -141,11 +142,17 @@ final class CompanionBridge
 	/** Client thread, once a tick: the totals, when there is a listener and something to say. */
 	void tick(int tick)
 	{
-		if (!listening || !changed && tick - sentTick < EVERY_TICKS)
+		if (!listening)
+		{
+			return;
+		}
+		long revision = log.revision();
+		if (!changed && sentRevision == revision && tick - sentTick < EVERY_TICKS)
 		{
 			return;
 		}
 		changed = false;
+		sentRevision = revision;
 		sentTick = tick;
 		eventBus.post(new PluginMessage(NAMESPACE, LOOT, message(System.currentTimeMillis())));
 	}

@@ -43,7 +43,9 @@ on to the map. Monsters arrive in the order the map's cap keeps, with one row pa
 ## What each side promises
 
 This plugin builds nothing until it has heard `hello`, so a player without the companion pays
-nothing for the bridge. It never sends the totals over the network, and it reads the companion's
+nothing for the bridge. With a listener, changed totals or a pin change go on the next tick.
+An unchanged log is sent only at the ten-tick heartbeat. Chat announcements do not decide
+when a message goes out. It never sends the totals over the network, and it reads the companion's
 settings only to copy a character's history once (`CompanionHistory`) and to see whether an older
 companion is printing its own chat line.
 
