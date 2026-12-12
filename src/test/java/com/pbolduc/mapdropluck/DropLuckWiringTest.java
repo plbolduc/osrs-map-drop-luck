@@ -28,6 +28,7 @@ package com.pbolduc.mapdropluck;
 import com.google.gson.Gson;
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
+import java.util.Arrays;
 import java.util.Collections;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.Hitsplat;
@@ -37,6 +38,7 @@ import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.HitsplatApplied;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.eventbus.EventBus;
+import net.runelite.client.events.ClientShutdown;
 import net.runelite.client.events.ServerNpcLoot;
 import net.runelite.client.game.ItemStack;
 import net.runelite.client.plugins.loottracker.LootReceived;
@@ -44,6 +46,7 @@ import net.runelite.http.api.loottracker.LootRecordType;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
@@ -80,6 +83,32 @@ public class DropLuckWiringTest
 		Field f = DropLuckPlugin.class.getDeclaredField(field);
 		f.setAccessible(true);
 		f.set(plugin, value);
+	}
+
+	/**
+	 * The four monsters whose loot can be given up, each with what still falls when it is, as the kill
+	 * log held them in its source; LootLogDropLuckTest holds what a kill of each then counts.
+	 */
+	@Test
+	public void theLootThatCanBeGivenUpIsFourMonstersAndWhatStillFalls()
+	{
+		assertEquals(Arrays.asList(
+			"araxxor|clue scroll (elite),coagulated venom,brimstone key",
+			"royal titans|clue scroll (hard),clue scroll (elite)",
+			"branda the fire queen|clue scroll (hard),clue scroll (elite),desiccated page",
+			"eldric the ice king|clue scroll (hard),clue scroll (elite),desiccated page"), Resources.lines("/loot-forfeits.txt"));
+	}
+
+	/** Closing the client skips shutdown. The last kill must still make it to the character’s log. */
+	@Test
+	public void closingRuneLiteWritesWhatTheSaveWindowHeld()
+	{
+		kill("Abyssal demon");
+		log.flush();
+		kill("Abyssal demon");
+		assertTrue(store.get(LootLog.STORE_KEY).contains("\"kills\":1"));
+		plugin.onClientShutdown(new ClientShutdown());
+		assertTrue(store.get(LootLog.STORE_KEY).contains("\"kills\":2"));
 	}
 
 	private void kill(String npc)
