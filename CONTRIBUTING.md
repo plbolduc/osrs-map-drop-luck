@@ -73,8 +73,8 @@ player's log lives: renaming one loses every log.
 **The companion's contract.** `DropLuckWire`'s field names are the map's wire format, which the
 companion sends on; `docs/companion-bridge.md` is the contract and `CompanionBridgeTest` holds this
 side of it. `unique-rates.json`, `DropOdds` and `DropLuckView` have twins in the map's
-`lib/drop-luck.ts` and in the companion while it keeps its own log: a rate, a threshold or a
-sentence changed here changes there in the same piece of work.
+`lib/drop-luck.ts` and changes to the two ship together.
+The bridge fixture also lives in Companion’s harness. Refresh both copies in the same change.
 
 **Tests.** A test for a fix must fail when the fix is reverted, so revert it once and check. Do
 not delete, skip or loosen a test to make it pass. Rewrite one only when the behaviour changed on

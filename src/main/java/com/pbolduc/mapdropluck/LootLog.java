@@ -1444,8 +1444,17 @@ public class LootLog
 		 * week last year above the one started this morning, which is the one the map's list is
 		 * asked about; the pinned one survives either way, because the player said it matters.
 		 */
-		String pinnedNpc = pinnedNpc();
-		for (Map.Entry<String, Tally> entry : ordered(pinnedNpc))
+		/* A hidden pet must not reappear in the pin or promote its monster above recent kills. */
+		String[] pin = pin();
+		if (!pets && pin != null)
+		{
+			Rate row = rateFor(rates(pin[0]), pin[1]);
+			if (row != null && Boolean.TRUE.equals(row.pet))
+			{
+				pin = null;
+			}
+		}
+		for (Map.Entry<String, Tally> entry : ordered(pin == null ? null : pin[0]))
 		{
 			Tally tally = entry.getValue();
 			List<Rate> watched = rates(entry.getKey());
@@ -1539,7 +1548,6 @@ public class LootLog
 			loot.current = current;
 			loot.currentOnTask = tasks.onTask(current) ? Boolean.TRUE : null;
 		}
-		String[] pin = pin();
 		if (pin != null)
 		{
 			DropLuckWire.Pin wire = new DropLuckWire.Pin();
