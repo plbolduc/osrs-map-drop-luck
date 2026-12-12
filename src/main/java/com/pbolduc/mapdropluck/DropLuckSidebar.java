@@ -52,6 +52,7 @@ final class DropLuckSidebar extends PluginPanel
 	private final DropLuckPanel card;
 	private final JLabel heading = sectionHead(DropLuckPanel.HEADING);
 	private final JPanel headingGap = gap(3);
+	private final JLabel warning = label(ColorScheme.BRAND_ORANGE);
 	private final JLabel paused = wrapped(LootLog.PAUSED, ColorScheme.LIGHT_GRAY_COLOR, TEXT_WIDTH);
 	/**
 	 * The page with nothing counted yet. In the companion the section simply hid; as a page of its
@@ -87,6 +88,7 @@ final class DropLuckSidebar extends PluginPanel
 		page.add(heading);
 		page.add(headingGap);
 		page.add(loggedOut);
+		page.add(warning);
 		page.add(paused);
 		page.add(empty);
 		page.add(card);
@@ -102,11 +104,8 @@ final class DropLuckSidebar extends PluginPanel
 		forget.setToolTipText("Forget this character's kills and drops");
 		forget.addActionListener(e ->
 		{
-			if (confirmForget.getAsBoolean())
-			{
-				log.clear();
-				refresh();
-			}
+			log.forget(confirmForget);
+			refresh();
 		});
 		refresh();
 	}
@@ -132,7 +131,13 @@ final class DropLuckSidebar extends PluginPanel
 		card.refresh();
 		loggedOut.setVisible(!in);
 		paused.setVisible(isPaused);
-		empty.setVisible(in && !isPaused && !card.hasContent());
+		String problem = log.warning();
+		warning.setVisible(problem != null);
+		if (problem != null)
+		{
+			setWrapped(warning, problem, TEXT_WIDTH);
+		}
+		empty.setVisible(in && !isPaused && problem == null && !card.hasContent());
 		boolean headed = !isPaused && card.namesItself();
 		heading.setVisible(!headed);
 		headingGap.setVisible(!headed);
@@ -140,16 +145,27 @@ final class DropLuckSidebar extends PluginPanel
 		counted.setText(countedText(log.monsters()));
 	}
 
-	/** "1,204 kills of 12 monsters", or nothing with nothing counted. */
+	/** A raid and a chest are both attempts. Neither is a monster kill. */
 	static String countedText(java.util.List<LootLog.Monster> monsters)
 	{
-		long kills = 0;
+		if (monsters.isEmpty())
+		{
+			return "";
+		}
+		LootLog.Monster first = monsters.get(0);
+		long total = 0;
+		boolean mixed = false;
 		for (LootLog.Monster monster : monsters)
 		{
-			kills += monster.kills;
+			total += monster.kills;
+			mixed |= !first.unit.equals(monster.unit);
 		}
-		return monsters.isEmpty() ? "" : DropOdds.count(kills) + (kills == 1 ? " kill" : " kills") + " of "
-			+ DropOdds.count(monsters.size()) + (monsters.size() == 1 ? " monster" : " monsters") + " counted";
+		String count = mixed ? DropOdds.count(total) + " attempts" : DropLuckView.units(first, total);
+		if (monsters.size() == 1)
+		{
+			return count + " counted";
+		}
+		return count + " across " + DropOdds.count(monsters.size()) + " sources";
 	}
 
 	/** A section's name: bold and grey, as RuneLite's own settings name a section. */
