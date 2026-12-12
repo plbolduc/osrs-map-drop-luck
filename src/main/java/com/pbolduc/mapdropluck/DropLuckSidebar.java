@@ -145,16 +145,27 @@ final class DropLuckSidebar extends PluginPanel
 		counted.setText(countedText(log.monsters()));
 	}
 
-	/** "1,204 kills of 12 monsters", or nothing with nothing counted. */
+	/** A raid and a chest are both attempts. Neither is a monster kill. */
 	static String countedText(java.util.List<LootLog.Monster> monsters)
 	{
-		long kills = 0;
+		if (monsters.isEmpty())
+		{
+			return "";
+		}
+		LootLog.Monster first = monsters.get(0);
+		long total = 0;
+		boolean mixed = false;
 		for (LootLog.Monster monster : monsters)
 		{
-			kills += monster.kills;
+			total += monster.kills;
+			mixed |= !first.unit.equals(monster.unit);
 		}
-		return monsters.isEmpty() ? "" : DropOdds.count(kills) + (kills == 1 ? " kill" : " kills") + " of "
-			+ DropOdds.count(monsters.size()) + (monsters.size() == 1 ? " monster" : " monsters") + " counted";
+		String count = mixed ? DropOdds.count(total) + " attempts" : DropLuckView.units(first, total);
+		if (monsters.size() == 1)
+		{
+			return count + " counted";
+		}
+		return count + " across " + DropOdds.count(monsters.size()) + " sources";
 	}
 
 	/** A section's name: bold and grey, as RuneLite's own settings name a section. */

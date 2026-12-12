@@ -344,7 +344,7 @@ final class DropLuckPanel extends JPanel
 		}
 		if (view == View.LIST)
 		{
-			buildList(monsters, pin, now);
+			buildList(monsters, pin, now, bar);
 		}
 		else if (shown != null)
 		{
@@ -646,11 +646,11 @@ final class DropLuckPanel extends JPanel
 		}
 	}
 
-	private void buildList(List<Monster> monsters, @Nullable String[] pin, long now)
+	private void buildList(List<Monster> monsters, @Nullable String[] pin, long now, boolean hasBack)
 	{
 		/* The sidebar's own heading says "Drop luck" over the list, so this row names only the list, as the website's does. */
 		add(fill(bar(0, DARK_GRAY_COLOR, label("Your monsters", LIGHT_GRAY_COLOR),
-			null, link("Close", () -> open(null, null)))));
+			null, hasBack ? null : link("Close", () -> open(null, null)))));
 		add(space(4));
 		add(search);
 		add(space(4));
