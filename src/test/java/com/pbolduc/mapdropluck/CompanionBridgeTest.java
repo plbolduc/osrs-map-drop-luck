@@ -31,8 +31,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import net.runelite.api.WorldType;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.PluginMessage;
@@ -81,7 +83,6 @@ public class CompanionBridgeTest
 	private void kill(String npc)
 	{
 		log.record(new ServerNpcLoot(game.npc(npc), Collections.singletonList(new ItemStack(995, 1))), null);
-		bridge.changed();
 	}
 
 	private List<PluginMessage> loot()
@@ -89,6 +90,41 @@ public class CompanionBridgeTest
 		List<PluginMessage> out = new ArrayList<>();
 		heard.stream().filter(m -> CompanionBridge.LOOT.equals(m.getName())).forEach(out::add);
 		return out;
+	}
+
+	@Test
+	public void pinsAndClearsReachAListenerWithoutWaitingForTheHeartbeat()
+	{
+		kill("Abyssal demon");
+		companionSays(CompanionBridge.HELLO);
+		bridge.tick(1);
+		log.pin("Abyssal demon", "Abyssal whip");
+		bridge.tick(2);
+		assertEquals(2, loot().size());
+		assertTrue(loot().get(1).getData().get("withPets").toString().contains("Abyssal whip"));
+		log.clear();
+		bridge.tick(3);
+		assertEquals(3, loot().size());
+		assertNull(loot().get(2).getData().get("withPets"));
+	}
+
+	@Test
+	public void changingToAWorldThatDoesNotCountClearsTheReadingOnTheNextTick()
+	{
+		kill("Abyssal demon");
+		companionSays(CompanionBridge.HELLO);
+		bridge.tick(1);
+		game.worldTypes(EnumSet.of(WorldType.MEMBERS, WorldType.SEASONAL));
+		log.onTick(2, 0, 0);
+		bridge.tick(2);
+		assertEquals(2, loot().size());
+		assertNull(loot().get(1).getData().get("withPets"));
+		assertNull(loot().get(1).getData().get("withoutPets"));
+		game.worldTypes(EnumSet.of(WorldType.MEMBERS));
+		log.onTick(3, 0, 0);
+		bridge.tick(3);
+		assertEquals(3, loot().size());
+		assertTrue(loot().get(2).getData().get("withoutPets").toString().contains("Abyssal demon"));
 	}
 
 	/** A player without the companion pays nothing: no hello, nothing built. */

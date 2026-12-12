@@ -38,6 +38,8 @@ import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.HitsplatApplied;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.eventbus.EventBus;
+import net.runelite.client.eventbus.Subscribe;
+import net.runelite.client.events.PluginMessage;
 import net.runelite.client.events.ClientShutdown;
 import net.runelite.client.events.ServerNpcLoot;
 import net.runelite.client.game.ItemStack;
@@ -63,6 +65,17 @@ public class DropLuckWiringTest
 	private final TestStore store = new TestStore();
 	private final LootLog log = new LootLog(game.client(), store, new Gson(), LootLog.NotableItems.NONE);
 	private final DropLuckPlugin plugin = new DropLuckPlugin();
+	private final EventBus bus = new EventBus();
+	private int readings;
+
+	@Subscribe
+	public void onPluginMessage(PluginMessage message)
+	{
+		if (CompanionBridge.NAMESPACE.equals(message.getNamespace()) && CompanionBridge.LOOT.equals(message.getName()))
+		{
+			readings++;
+		}
+	}
 
 	public DropLuckWiringTest() throws ReflectiveOperationException
 	{
@@ -74,7 +87,27 @@ public class DropLuckWiringTest
 		set("client", game.client());
 		set("config", config);
 		set("lootLog", log);
-		set("bridge", new CompanionBridge(new EventBus(), log, new Gson()));
+		set("bridge", new CompanionBridge(bus, log, new Gson()));
+	}
+
+	@Test
+	public void aQuietRewardReaderDoesNotRebuildTheLogEveryTick() throws ReflectiveOperationException
+	{
+		set("catalog", new CollectionItemCatalog(game.client()));
+		set("rewards", new RewardReaders(log));
+		set("history", new CompanionHistory(store, new TestStore()));
+		bus.register(this);
+		plugin.onPluginMessage(new PluginMessage(CompanionBridge.COMPANION, CompanionBridge.HELLO));
+		log.record(new ServerNpcLoot(game.npc("Abyssal demon"), Collections.singletonList(new ItemStack(BONES, 1))), null);
+		for (int i = 0; i < CompanionBridge.EVERY_TICKS; i++)
+		{
+			game.tick();
+			plugin.onGameTick(null);
+		}
+		assertEquals("no change, only the first reading", 1, readings);
+		game.tick();
+		plugin.onGameTick(null);
+		assertEquals("the next heartbeat still goes out", 2, readings);
 	}
 
 	/** The plugin's injected fields, which RuneLite's injector fills in a running client. */

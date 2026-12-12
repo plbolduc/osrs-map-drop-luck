@@ -475,10 +475,9 @@ public class DropLuckPlugin extends Plugin
 		return client.getVarbitValue(VarbitID.KOUREND_DIARY_EASY_COMPLETE) > 0;
 	}
 
-	/** A kill, a drop or a pet counted: the companion hears of it, and a rated drop gets its line. */
+	/** Reward readers can finish a tick with nothing to announce. The log itself tracks changes. */
 	private void announce(List<LootLog.Notable> drops)
 	{
-		bridge.changed();
 		if (!config.dropLuckChat() || drops.isEmpty() || companionSaysIt())
 		{
 			return;

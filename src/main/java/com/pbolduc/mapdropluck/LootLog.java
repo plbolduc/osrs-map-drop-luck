@@ -236,6 +236,22 @@ public class LootLog
 	/** Tallies changed since the last write, for {@link #loadedScope}. */
 	private boolean unsaved;
 	private long savedAtMs;
+
+	/** The bridge follows mutations, including ordinary kills that have no chat announcement. */
+	private long revision;
+
+	synchronized long revision()
+	{
+		ensureLoaded();
+		return revision;
+	}
+
+	private void changed()
+	{
+		unsaved = true;
+		revision++;
+	}
+
 	/** Which monsters count towards the slayer task; see {@link TaskKills}. */
 	private final TaskKills tasks = new TaskKills();
 	/** Where the last diary reading is kept for the character; see {@link #kourendEasy}. */
@@ -535,7 +551,7 @@ public class LootLog
 				}
 			});
 			lastShared = null;
-			unsaved = true;
+			changed();
 		}
 	}
 
@@ -637,7 +653,7 @@ public class LootLog
 			if (Boolean.TRUE.equals(rate.pet) && kill.counts.contains(rate.item))
 			{
 				Notable pet = rated(tally, kill.npc, rate, null, unit(rates(kill.npc)));
-				unsaved = true;
+				changed();
 				saveIfDue();
 				return Collections.singletonList(pet);
 			}
@@ -1163,7 +1179,7 @@ public class LootLog
 			}
 		}
 		notable.addAll(noteKill(name, watched, pets, tick));
-		unsaved = true;
+		changed();
 		saveIfDue();
 		return notable;
 	}
@@ -1675,9 +1691,14 @@ public class LootLog
 	}
 
 	/** Read the world and keep the answer for Swing's thread. Client thread. */
-	private boolean onOrdinaryWorld()
+	private synchronized boolean onOrdinaryWorld()
 	{
-		ordinary = ordinaryWorld(client.getWorldType());
+		boolean counts = ordinaryWorld(client.getWorldType());
+		if (counts != ordinary)
+		{
+			ordinary = counts;
+			revision++;
+		}
 		return ordinary;
 	}
 
@@ -1942,6 +1963,7 @@ public class LootLog
 		{
 			store.setScoped(loadedScope, PIN_KEY, npc + "\n" + item);
 		}
+		revision++;
 	}
 
 	/** {npc, item}, or null. Read each time: it is one short string and a relog may change it. */
@@ -2036,6 +2058,7 @@ public class LootLog
 			return;
 		}
 		tallies.clear();
+		revision++;
 		loaded = true;
 		unsaved = false;
 		store.unsetScoped(loadedScope, STORE_KEY);
@@ -2185,6 +2208,7 @@ public class LootLog
 		flush();
 		savedAtMs = 0L;
 		tallies.clear();
+		revision++;
 		loaded = false;
 	}
 
