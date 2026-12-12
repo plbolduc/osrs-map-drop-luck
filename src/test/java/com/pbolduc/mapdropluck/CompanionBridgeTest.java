@@ -79,7 +79,6 @@ public class CompanionBridgeTest
 	private void kill(String npc)
 	{
 		log.record(new ServerNpcLoot(game.npc(npc), Collections.singletonList(new ItemStack(995, 1))), null);
-		bridge.changed();
 	}
 
 	private List<PluginMessage> loot()
@@ -87,6 +86,22 @@ public class CompanionBridgeTest
 		List<PluginMessage> out = new ArrayList<>();
 		heard.stream().filter(m -> CompanionBridge.LOOT.equals(m.getName())).forEach(out::add);
 		return out;
+	}
+
+	@Test
+	public void pinsAndClearsReachAListenerWithoutWaitingForTheHeartbeat()
+	{
+		kill("Abyssal demon");
+		companionSays(CompanionBridge.HELLO);
+		bridge.tick(1);
+		log.pin("Abyssal demon", "Abyssal whip");
+		bridge.tick(2);
+		assertEquals(2, loot().size());
+		assertTrue(loot().get(1).getData().get("withPets").toString().contains("Abyssal whip"));
+		log.clear();
+		bridge.tick(3);
+		assertEquals(3, loot().size());
+		assertNull(loot().get(2).getData().get("withPets"));
 	}
 
 	/** A player without the companion pays nothing: no hello, nothing built. */

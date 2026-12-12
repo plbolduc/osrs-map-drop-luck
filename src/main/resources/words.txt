@@ -25,3 +25,9 @@ luck.teamTombs=Team Tombs raids count with the Tombs of Amascut plugin on.
 
 # DropLuckPlugin: Forget kill log.
 settings.forgetLoot=Forget every kill and drop for this character?\n\nThis cannot be undone.
+
+# Kill history is private, so a storage warning never names the character or any loot.
+luck.switched=Character changed. Nothing was forgotten.
+luck.unreadable=Kill log unavailable. Counting paused while we retry.
+luck.unsaved=Kill log not saved yet. Retrying.
+luck.clearFailed=Could not clear the kill log. Try again.

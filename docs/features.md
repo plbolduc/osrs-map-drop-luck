@@ -62,6 +62,17 @@ kill was in the past ten minutes and that monster has a rated drop, and *On-scre
 RuneLite's settings for this plugin turns it off. The foot of the sidebar counts every kill and
 monster in the log.
 
+### Keeping your history
+
+If a read fails, the plugin tries again. If it still cannot read the log, it pauses counting
+and shows a warning. Kills during that pause are not reconstructed. It checks again every
+30 seconds. If the stored text is damaged, choosing **Forget kill log** keeps a recovery
+copy of the damaged text in that character's settings before clearing the log. A normal
+reset cannot be undone. Switching characters or logging out cancels an open confirmation.
+
+Failed saves stay in memory under the original character and are retried. Keep the client
+open until the warning clears. An update still unsaved when the process exits can be lost.
+
 ## Your history from the companion
 
 The first time this plugin reads a character, it copies the companion's kill log, pinned drop and
@@ -72,7 +83,7 @@ once that the history came across.
 
 ## On osrs-map.com
 
-This plugin talks to no server. A player who also runs OSRS Map Companion and shares loot there
-keeps seeing Drop luck on osrs-map.com: this plugin hands the companion its totals inside RuneLite,
-and the companion sends them under its own sharing settings. [Companion bridge](companion-bridge.md)
-is the contract between the two.
+Drop Luck talks to no server. The current companion counts kills independently and can share
+its own log with the website. While only Drop Luck is active, its gains stay here. The
+[companion bridge](companion-bridge.md) describes the planned handover. Until a receiver
+identifies itself, the bridge builds no messages.
