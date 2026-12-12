@@ -4,7 +4,7 @@ Are you lucky or dry? See it for every boss, raid and monster you kill.
 
 <p>
   <img src="docs/mockups/sidebar-drop-luck.png" width="225" alt="Drop luck for Nex after 212 recorded kills: Any unique first, 1 in 43 plus 10% as MVP, three had and marked Dry, then each unique with its wiki rate and how many you have had. Under them: Dry, overall and now; had 3 where about 5.4 is usual; 75 kills since the last, drier than 86% of players; a 93% chance in the next 100 kills.">
-  <img src="docs/mockups/sidebar-drop-luck-list.png" width="225" alt="All monsters, each boss with its icon: Nex marked Dry now, the Abyssal demon with its whip, Barrows and Cerberus marked Very dry now, and Vorkath with nothing yet.">
+  <img src="docs/mockups/sidebar-drop-luck-list.png" width="225" alt="All monsters, each boss with its icon: Nex marked Dry now, the Abyssal demon with its whip, Barrows and Cerberus marked Very dry now, and Vorkath with nothing yet. Mixed totals count attempts across five sources.">
 </p>
 
 - **Bosses**, team ones too: at Nex, Yama, the Hueycoatl, Callisto, Venenatis and Vet'ion, a kill you
