@@ -14,7 +14,10 @@ card opens on it, since a dry spell at a boss is felt across its whole table. A 
 lists no uniques, such as the Kraken, has no Any unique, and its card opens on a drop. A drake's,
 a wyrm's or a hydra's uniques are all better on a Slayer task, so their Any unique has both rates,
 1 in 1,019 off task and 1 in 204 on for a drake. **All monsters** opens your recorded history.
-There, a **Dry now** chip is about the drop outlined in its colour, and a monster with several drops
+The footer counts a single activity in its own units, such as chests. Mixed activities count
+as attempts. **Back** on the current monster returns to it. Without one, use **Close**.
+
+A **Dry now** chip is about the drop outlined in its colour, and a monster with several drops
 needs a longer wait to earn one. Any unique is judged on its own wait as well, so a monster the card
 calls dry right now carries the chip too, its commonest unique outlined for it. Pin a drop and its
 monster is judged on that drop alone. A table longer than ten rows, such as Barrows' 24 pieces,
@@ -62,6 +65,17 @@ kill was in the past ten minutes and that monster has a rated drop, and *On-scre
 RuneLite's settings for this plugin turns it off. The foot of the sidebar counts every kill and
 monster in the log.
 
+### Keeping your history
+
+If a read fails, the plugin tries again. If it still cannot read the log, it pauses counting
+and shows a warning. Kills during that pause are not reconstructed. It checks again every
+30 seconds. If the stored text is damaged, choosing **Forget kill log** keeps a recovery
+copy of the damaged text in that character's settings before clearing the log. A normal
+reset cannot be undone. Switching characters or logging out cancels an open confirmation.
+
+Failed saves stay in memory under the original character and are retried. Keep the client
+open until the warning clears. An update still unsaved when the process exits can be lost.
+
 ## Your history from the companion
 
 The first time this plugin reads a character, it copies the companion's kill log, pinned drop and
@@ -72,9 +86,9 @@ once that the history came across.
 
 ## On osrs-map.com
 
-With pet sharing off in Companion, the map receives neither pet rows nor a pet pin. The local pin stays on the card.
-
-This plugin talks to no server. A player who also runs OSRS Map Companion and shares loot there
-keeps seeing Drop luck on osrs-map.com: this plugin hands the companion its totals inside RuneLite,
-and the companion sends them under its own sharing settings. [Companion bridge](companion-bridge.md)
-is the contract between the two.
+Drop Luck talks to no server. Companion 1.12.0 counts kills independently and can share
+its own log with the website. A kill recorded only in Drop Luck stays local with that
+version. The [companion bridge](companion-bridge.md) starts sending local readings when
+a compatible Companion identifies itself. That version uses the player's existing loot
+and pet settings. With pet sharing off the map receives neither a pet row nor a pet pin.
+The local pin stays on the card.

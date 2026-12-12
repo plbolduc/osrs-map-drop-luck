@@ -4,7 +4,7 @@ Are you lucky or dry? See it for every boss, raid and monster you kill.
 
 <p>
   <img src="docs/mockups/sidebar-drop-luck.png" width="225" alt="Drop luck for Nex after 212 recorded kills: Any unique first, 1 in 43 plus 10% as MVP, three had and marked Dry, then each unique with its wiki rate and how many you have had. Under them: Dry, overall and now; had 3 where about 5.4 is usual; 75 kills since the last, drier than 86% of players; a 93% chance in the next 100 kills.">
-  <img src="docs/mockups/sidebar-drop-luck-list.png" width="225" alt="All monsters, each boss with its icon: Nex marked Dry now, the Abyssal demon with its whip, Barrows and Cerberus marked Very dry now, and Vorkath with nothing yet.">
+  <img src="docs/mockups/sidebar-drop-luck-list.png" width="225" alt="All monsters, each boss with its icon: Nex marked Dry now, the Abyssal demon with its whip, Barrows and Cerberus marked Very dry now, and Vorkath with nothing yet. Mixed totals count attempts across five sources.">
 </p>
 
 - **Bosses**, team ones too: at Nex, Yama, the Hueycoatl, Callisto, Venenatis and Vet'ion, a kill you
@@ -28,9 +28,13 @@ since your last drop, and when a rare drop lands, a chat line says how lucky it 
 
 ## Works with osrs-map.com
 
-Add [OSRS Map Companion](https://github.com/plbolduc/osrs-map-companion) and your drop luck shows on
-[osrs-map.com](https://osrs-map.com) too if you choose to share kills and drops there. Only
-Companion connects to the website. With pet sharing off, even a pet you pin stays private.
+[OSRS Map Companion](https://github.com/plbolduc/osrs-map-companion) can show your kill totals
+on [osrs-map.com](https://osrs-map.com) when you share loot. Companion 1.12.0 shares its own
+log. With that version, kills recorded only in Drop Luck stay in RuneLite.
+
+A Companion version that receives Drop Luck totals uses your existing sharing choices.
+Keep pet sharing off to keep pets private, including a pet you pin. Only Companion
+connects to the website.
 
 <p>
   <img src="docs/mockups/osrs-map-drop-luck.png" width="600" alt="osrs-map.com with the companion connected: the Drop luck panel on Nex beside the world map, with each unique's rate, how many were had, and a 57% chance in the next 100 kills.">
@@ -42,7 +46,8 @@ Companion connects to the website. With pet sharing off, even a pet you pin stay
   Companion comes across the first time you log in.
 - Tempoross, Wintertodt, Barrows and the raids need RuneLite's Loot Tracker plugin on. A Tombs of
   Amascut team raid needs the Tombs of Amascut plugin on. The Theatre of Blood is not counted.
-- **Forget kill log** clears the character you are logged in as. It cannot be undone.
+- **Forget kill log** clears this plugin's counts and pin for one character. Switching characters
+  or logging out while the question is open cancels it. There is no undo.
 - The full rules are in [docs/features.md](docs/features.md).
 
 ## Help and feedback
