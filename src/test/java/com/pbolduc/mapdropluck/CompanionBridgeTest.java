@@ -27,6 +27,8 @@ package com.pbolduc.mapdropluck;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -157,11 +159,41 @@ public class CompanionBridgeTest
 		game.nameItem(13247, "Hellpuppy");
 		kill("Cerberus");
 		log.onPetMessage(game.client().getTickCount());
+		log.pin("Cerberus", "Hellpuppy");
 		companionSays(CompanionBridge.HELLO);
 		bridge.tick(1);
 		Map<String, Object> data = loot().get(0).getData();
 		assertTrue(((String) data.get("withPets")).contains("Hellpuppy"));
 		assertFalse(((String) data.get("withoutPets")).contains("Hellpuppy"));
+		assertNull(new Gson().fromJson((String) data.get("withoutPets"), JsonObject.class).get("pinned"));
+		assertEquals("Hellpuppy", log.pin()[1]);
+	}
+
+	/** The same payload drives Companion's consent test and its map story. Fix the clock, not the JSON. */
+	@Test
+	public void theMapAndCompanionReadTheRealBridge() throws Exception
+	{
+		game.nameItem(995, "Coins");
+		log.clock(() -> 950);
+		game.nameItem(4151, "Abyssal whip");
+		game.nameItem(13247, "Hellpuppy");
+		List<LootLog.Notable> notable = log.record(new ServerNpcLoot(game.npc("Abyssal demon"),
+			Collections.singletonList(new ItemStack(4151, 1))), null);
+		assertEquals("Abyssal whip", notable.get(0).item);
+		log.clock(() -> 980);
+		kill("Cerberus");
+		log.onPetMessage(game.client().getTickCount());
+		log.pin("Abyssal demon", "Abyssal whip");
+		log.clock(() -> 1000);
+		Map<String, Object> reading = bridge.message(1000);
+		Gson gson = new Gson();
+		JsonObject pair = new JsonObject();
+		for (String kind : List.of("withPets", "withoutPets"))
+		{
+			pair.add(kind, gson.fromJson((String) reading.get(kind), JsonObject.class));
+		}
+		assertEquals(Boolean.TRUE, reading.get("filteredPins"));
+		assertEquals(gson.fromJson(Files.readString(Path.of("src/test/resources/contract/bridge.json")), JsonObject.class), pair);
 	}
 
 	@Test

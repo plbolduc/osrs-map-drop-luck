@@ -29,8 +29,8 @@ since your last drop, and when a rare drop lands, a chat line says how lucky it 
 ## Works with osrs-map.com
 
 Add [OSRS Map Companion](https://github.com/plbolduc/osrs-map-companion) and your drop luck shows on
-[osrs-map.com](https://osrs-map.com) too, beside the map and on your phone. Without it, this plugin
-sends nothing anywhere: your kill log stays in RuneLite.
+[osrs-map.com](https://osrs-map.com) too if you choose to share kills and drops there. Only
+Companion connects to the website. With pet sharing off, even a pet you pin stays private.
 
 <p>
   <img src="docs/mockups/osrs-map-drop-luck.png" width="600" alt="osrs-map.com with the companion connected: the Drop luck panel on Nex beside the world map, with each unique's rate, how many were had, and a 57% chance in the next 100 kills.">

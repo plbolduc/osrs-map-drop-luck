@@ -28,6 +28,8 @@ class of one means nothing to the other.
 `loot` carries:
 
 - `version`: `1`. Raised only for a change an older companion would misread; adding a key is not one.
+- **filteredPins** is true when the pet-free reading also omits pet pins. A companion reading an
+  older message drops its pin while pets are private.
 - `builtAtMs`: when the totals were built, in epoch milliseconds. The companion adds the time since
   to each `lastKillMsAgo`, so the age it sends is the age when it sends.
 - `withPets` and `withoutPets`: the totals as JSON in the companion's `CompanionSnapshot.Loot`

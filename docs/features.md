@@ -72,6 +72,8 @@ once that the history came across.
 
 ## On osrs-map.com
 
+With pet sharing off in Companion, the map receives neither pet rows nor a pet pin. The local pin stays on the card.
+
 This plugin talks to no server. A player who also runs OSRS Map Companion and shares loot there
 keeps seeing Drop luck on osrs-map.com: this plugin hands the companion its totals inside RuneLite,
 and the companion sends them under its own sharing settings. [Companion bridge](companion-bridge.md)

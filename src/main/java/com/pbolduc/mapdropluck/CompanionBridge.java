@@ -159,6 +159,7 @@ final class CompanionBridge
 	{
 		Map<String, Object> data = new HashMap<>();
 		data.put("version", VERSION);
+		data.put("filteredPins", true);
 		data.put("builtAtMs", nowMs);
 		String withPets = json(log.snapshot(true));
 		if (withPets != null)
