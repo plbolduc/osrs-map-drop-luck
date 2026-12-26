@@ -86,11 +86,10 @@ import net.runelite.client.util.ImageUtil;
 )
 public class DropLuckPlugin extends Plugin
 {
-	/**
-	 * The companion's plugin, which kept this log before this plugin existed. A release that still
-	 * keeps its own prints its own chat line; see {@link #companionSaysIt}.
-	 */
+	/** OSRS Map Companion, which has Drop luck too: its own log, chat line and box; see {@link #companionShows}. */
 	static final String COMPANION_PLUGIN = "com.pbolduc.mapcompanion.MapCompanionPlugin";
+	static final String COMPANION_CHAT = "dropLuckChat";
+	static final String COMPANION_BOX = "dropLuckBox";
 	/**
 	 * RuneLite's own reading of a successful pickpocket. NPC loot arriving on that tick is thieving,
 	 * not a kill: the game sends it the way it sends a drop.
@@ -258,8 +257,11 @@ public class DropLuckPlugin extends Plugin
 				break;
 			case RaidOdds.AMASCUT:
 				announce(rewards.amascutChest(event.getItems(), event.getMetadata()));
-				/* Once a session: a team raid not counted says how to have it counted, where nothing else would. */
-				if (rewards.takeTeamUncounted() && !toldTeamTombs)
+				/*
+				 * Once a session: a team raid not counted says how to have it counted, where nothing else would.
+				 * The companion that has a box, on or off, reads the raids as well and says this itself.
+				 */
+				if (rewards.takeTeamUncounted() && !toldTeamTombs && (companionSetting(COMPANION_BOX) == null || !companionRuns()))
 				{
 					toldTeamTombs = true;
 					say(Words.of("luck.teamTombs"));
@@ -381,7 +383,15 @@ public class DropLuckPlugin extends Plugin
 		{
 			say(Words.of("luck.copied"));
 		}
-		showBox(config.infoBox() ? lootLog.glance() : null);
+		showBox(glance());
+	}
+
+	/** What the box over the game says now: nothing while the companion has its own there. */
+	@Nullable
+	DropLuckInfoBox.Glance glance()
+	{
+		DropLuckInfoBox.Glance glance = config.infoBox() ? lootLog.glance() : null;
+		return glance == null || companionShows(COMPANION_BOX) ? null : glance;
 	}
 
 	/** The box over the game for {@code glance}, made anew when its picture changes. Client thread. */
@@ -482,7 +492,7 @@ public class DropLuckPlugin extends Plugin
 	/** Reward readers can finish a tick with nothing to announce. The log itself tracks changes. */
 	private void announce(List<LootLog.Notable> drops)
 	{
-		if (!config.dropLuckChat() || drops.isEmpty() || companionSaysIt())
+		if (!config.dropLuckChat() || drops.isEmpty() || companionShows(COMPANION_CHAT))
 		{
 			return;
 		}
@@ -509,18 +519,29 @@ public class DropLuckPlugin extends Plugin
 	}
 
 	/**
-	 * Whether a companion old enough to keep its own log is running and will print this same line.
-	 * Two plugins counting the same kill is harmless; two identical lines in the chat for every drop
-	 * is not. A companion that listens to this plugin keeps no log and prints nothing, so only an
-	 * older one, enabled, with its own chat line on, says it instead.
+	 * Whether OSRS Map Companion is running with this setting of its own on, and so shows a player the
+	 * same thing. Two plugins counting the same kill is harmless; two identical lines in the chat for
+	 * every drop, or two boxes over the game, are not. A companion that listens to this plugin keeps no
+	 * log and shows nothing of its own.
 	 */
-	private boolean companionSaysIt()
+	private boolean companionShows(String setting)
 	{
-		if (bridge.companionListens()
-			|| "false".equals(configManager.getConfiguration(CompanionHistory.COMPANION_GROUP, "dropLuckChat")))
-		{
-			return false;
-		}
+		return !bridge.companionListens() && "true".equals(companionSetting(setting)) && companionRuns();
+	}
+
+	/**
+	 * The companion's own setting. RuneLite writes down every setting a plugin has when it loads it, so
+	 * null is a companion that was never installed, or one from before it had that setting.
+	 */
+	@Nullable
+	String companionSetting(String setting)
+	{
+		return configManager.getConfiguration(CompanionHistory.COMPANION_GROUP, setting);
+	}
+
+	/** Its settings outlive it, so they say nothing of whether it is on. */
+	boolean companionRuns()
+	{
 		return pluginManager.getPlugins().stream()
 			.anyMatch(p -> COMPANION_PLUGIN.equals(p.getClass().getName()) && pluginManager.isPluginEnabled(p));
 	}

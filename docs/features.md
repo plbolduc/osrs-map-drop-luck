@@ -58,8 +58,8 @@ boss is its own monster, at three times the unique odds, and a fight in the ques
 A vestige counts each of the three steps the game shows — a gold ring, two, then the vestige — as
 one drop of its progress.
 Optional chat lines report your luck when a drop lands, as *Drop luck in chat* in RuneLite's
-settings for this plugin. While a release of OSRS Map Companion that keeps its own log is running
-with its own chat line on, this plugin leaves the line to it, so a drop is announced once.
+settings for this plugin. While OSRS Map Companion is running with its own chat line on, this plugin
+leaves the line to it, so a drop is announced once.
 
 ## While you kill
 
@@ -67,8 +67,8 @@ A box over the game shows the kills since the last drop the card leads with: the
 Any unique, else the first. It is amber when that wait is dry and red when very dry, as the card
 colours it, and its tooltip says how it compares with other players. It shows only while the last
 kill was in the past ten minutes and that monster has a rated drop, and *On-screen box* in
-RuneLite's settings for this plugin turns it off. The foot of the sidebar counts every kill and
-monster in the log.
+RuneLite's settings for this plugin turns it off. While OSRS Map Companion is running with its own
+box on, only that one shows. The foot of the sidebar counts every kill and monster in the log.
 
 ### Keeping your history
 

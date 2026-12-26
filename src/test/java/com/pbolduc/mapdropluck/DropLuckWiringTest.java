@@ -31,6 +31,7 @@ import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.runelite.api.ChatMessageType;
@@ -72,6 +73,11 @@ public class DropLuckWiringTest
 	private final TestStore store = new TestStore();
 	private final LootLog log = new LootLog(game.client(), store, new Gson(), LootLog.NotableItems.NONE);
 	private final List<String> said = new ArrayList<>();
+	/** OSRS Map Companion beside this plugin: its settings as RuneLite wrote them down, and whether it is on. */
+	private final Map<String, String> companion = new HashMap<>();
+	private boolean companionRuns;
+	/** What every setting of this plugin's answers. */
+	private boolean settings;
 	/* Keeps each chat line: a real one needs a chat manager, which a test has none of. */
 	private final DropLuckPlugin plugin = new DropLuckPlugin()
 	{
@@ -79,6 +85,18 @@ public class DropLuckWiringTest
 		void say(String line)
 		{
 			said.add(line);
+		}
+
+		@Override
+		String companionSetting(String setting)
+		{
+			return companion.get(setting);
+		}
+
+		@Override
+		boolean companionRuns()
+		{
+			return companionRuns;
 		}
 	};
 	private final EventBus bus = new EventBus();
@@ -98,7 +116,7 @@ public class DropLuckWiringTest
 		game.login("Example", 444, 3222, 3218, 0);
 		game.nameItem(BONES, "Bones");
 		DropLuckConfig config = (DropLuckConfig) Proxy.newProxyInstance(DropLuckConfig.class.getClassLoader(),
-			new Class<?>[] {DropLuckConfig.class}, (proxy, method, args) -> false);
+			new Class<?>[] {DropLuckConfig.class}, (proxy, method, args) -> settings);
 		set("client", game.client());
 		set("clientThread", new ClientThread()
 		{
@@ -385,6 +403,48 @@ public class DropLuckWiringTest
 		plugin.onRuneScapeProfileChanged(new RuneScapeProfileChanged(null, "next"));
 		teamTombs();
 		assertEquals(Arrays.asList(Words.of("luck.teamTombs"), Words.of("luck.teamTombs")), said);
+	}
+
+	/** Both plugins count the same kill, so a player running both would read everything twice. */
+	@Test
+	public void theCompanionsOwnLineAndBoxStandForTheseOnes()
+	{
+		settings = true;
+		companion.put("dropLuckChat", "true");
+		companion.put("dropLuckBox", "true");
+		whip();
+		assertEquals("its settings stay behind when it is turned off", 1, said.size());
+		assertNotNull(plugin.glance());
+		companionRuns = true;
+		whip();
+		teamTombs();
+		assertEquals("one line, and it is the companion's", 1, said.size());
+		assertNull(plugin.glance());
+		companion.put("dropLuckChat", "false");
+		companion.put("dropLuckBox", "false");
+		whip();
+		assertEquals("what it was told not to show is shown here", 2, said.size());
+		assertNotNull(plugin.glance());
+	}
+
+	/** A companion from before it had a box, or read the raids, has no such setting written down. */
+	@Test
+	public void anOlderCompanionLeavesTheBoxAndTheTombsLineHere()
+	{
+		settings = true;
+		companion.put("dropLuckChat", "true");
+		companionRuns = true;
+		whip();
+		assertTrue("the line is the companion's", said.isEmpty());
+		assertNotNull(plugin.glance());
+		teamTombs();
+		assertEquals(Arrays.asList(Words.of("luck.teamTombs")), said);
+	}
+
+	private void whip()
+	{
+		game.nameItem(4151, "Abyssal whip");
+		plugin.onServerNpcLoot(new ServerNpcLoot(game.npc("Abyssal demon"), Collections.singletonList(new ItemStack(4151, 1))));
 	}
 
 	private void teamTombs()

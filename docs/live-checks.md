@@ -12,6 +12,8 @@ against this plugin yet: the human performs every login and game action, with `.
 - [ ] Forget the kill log here, log out and in: it stays empty, and the companion's is unchanged.
 - [ ] With the companion's *Drop luck in chat* on, a rated drop is announced once, by the companion.
       Turn the companion's off, and the next one is announced by this plugin.
+- [ ] With the companion's *Drop luck on-screen box* on (1.13.0 and later), one box shows over the
+      game, the companion's. Turn that setting off, and this plugin's takes its place.
 - [ ] Disable the companion: the next rated drop is announced by this plugin.
 - [ ] Open the sidebar with nothing counted: the empty line shows under the heading, and the forget
       button is hidden.
