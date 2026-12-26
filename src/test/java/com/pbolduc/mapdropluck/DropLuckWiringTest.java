@@ -37,6 +37,7 @@ import net.runelite.api.NPC;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.HitsplatApplied;
 import net.runelite.api.gameval.VarbitID;
+import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.PluginMessage;
@@ -87,6 +88,7 @@ public class DropLuckWiringTest
 		set("client", game.client());
 		set("config", config);
 		set("lootLog", log);
+		set("rewards", new RewardReaders(log));
 		set("bridge", new CompanionBridge(bus, log, new Gson()));
 	}
 
@@ -94,7 +96,6 @@ public class DropLuckWiringTest
 	public void aQuietRewardReaderDoesNotRebuildTheLogEveryTick() throws ReflectiveOperationException
 	{
 		set("catalog", new CollectionItemCatalog(game.client()));
-		set("rewards", new RewardReaders(log));
 		set("history", new CompanionHistory(store, new TestStore()));
 		bus.register(this);
 		plugin.onPluginMessage(new PluginMessage(CompanionBridge.COMPANION, CompanionBridge.HELLO));
@@ -268,6 +269,53 @@ public class DropLuckWiringTest
 		game.setVarbit(brothers[5], 1);
 		reward("Barrows", null);
 		assertEquals(1, DropLuckView.find(log.monsters(), "Barrows").kills);
+	}
+
+	@Test
+	public void chambersCombinesTheEndMessageAndTheChestOnce()
+	{
+		game.setVarbit(VarbitID.RAIDS_CLIENT_PARTYSCORE, 60_000);
+		game.setVarp(VarPlayerID.RAIDS_PLAYERSCORE, 30_000);
+		plugin.onChatMessage(new ChatMessage(null, ChatMessageType.FRIENDSCHATNOTIFICATION, "",
+			RewardReaders.XERIC_COMPLETE, "", 0));
+		chat("Your completed Chambers of Xeric count is: 1.");
+		reward(RaidOdds.XERIC, null);
+		reward(RaidOdds.XERIC, null);
+		LootLog.Monster raid = DropLuckView.find(log.monsters(), RaidOdds.XERIC);
+		assertNotNull(raid);
+		assertEquals(1, raid.kills);
+		assertEquals("raid", raid.unit);
+		assertEquals("1 in 29", DropLuckView.rowDetail(raid, drop(raid.npc, "Any unique"), false));
+	}
+
+	/**
+	 * The completion count is a kill count, which the game's <em>Filter out boss kill-count with
+	 * spam-filter</em> can send as a filtered line. The chest is priced by the mode that line names, so a
+	 * raid whose line was passed over was never counted. Every type is tried: only the two the game alone
+	 * sends may count one, and the same words typed in any chat may not.
+	 */
+	@Test
+	public void aFilteredCompletionCountStillCountsTheRaid()
+	{
+		game.setVarbit(VarbitID.RAIDS_CLIENT_PARTYSCORE, 60_000);
+		game.setVarp(VarPlayerID.RAIDS_PLAYERSCORE, 30_000);
+		for (ChatMessageType type : ChatMessageType.values())
+		{
+			int before = raids();
+			plugin.onChatMessage(new ChatMessage(null, ChatMessageType.FRIENDSCHATNOTIFICATION, "",
+				RewardReaders.XERIC_COMPLETE, "", 0));
+			plugin.onChatMessage(new ChatMessage(null, type, "",
+				"Your completed Chambers of Xeric count is: <col=ff0000>12</col>.", "", 0));
+			reward(RaidOdds.XERIC, null);
+			boolean fromTheGame = type == ChatMessageType.GAMEMESSAGE || type == ChatMessageType.SPAM;
+			assertEquals(type.name(), fromTheGame ? 1 : 0, raids() - before);
+		}
+	}
+
+	private int raids()
+	{
+		LootLog.Monster raid = DropLuckView.find(log.monsters(), RaidOdds.XERIC);
+		return raid == null ? 0 : raid.kills;
 	}
 
 	/** The Doom's run is counted at the delve the loot tracker's event carries, and not without one. */

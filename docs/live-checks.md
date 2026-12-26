@@ -95,6 +95,9 @@ against this plugin yet: the human performs every login and game action, with `.
       by the completion count that follows. Check a Challenge Mode raid as a raider who is not the
       party's leader, and that a raid whose end was missed (the plugin turned on in the chest room)
       counts nothing. A unique counts under its own row and *Any unique*, and chat says it once.
+      Turn on the game's *Filter out boss kill-count with spam-filter*, set the Game chat to
+      filtered and finish one more: it counts too. RuneLite 1.13.4's kill count and screenshot
+      readers take that line as `GAMEMESSAGE` or `SPAM`; which one the game sends has not been seen.
 - [ ] Drop luck at the Tombs of Amascut: a solo raid counts, priced by `TOA_PERSONAL_CONTRIBUTION`
       and the raid level the loot tracker passes; a team raid counts only with the Tombs of Amascut
       plugin on, whose `raidCompletedPoints` message carries the team's total. Unseen: whether that
