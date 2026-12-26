@@ -222,6 +222,19 @@ public class DropLuckWiringTest
 		assertEquals("one line, one pet", 2, drop("Cerberus", "Hellpuppy").obtained);
 	}
 
+	@Test
+	public void bothGauntletsCountUnderTheirOwnHunllef()
+	{
+		for (String npc : new String[]{"Crystalline Hunllef", "Corrupted Hunllef"})
+		{
+			kill(npc);
+			LootLog.Monster monster = DropLuckView.find(log.monsters(), npc);
+			assertNotNull(npc, monster);
+			assertEquals(1, monster.kills);
+			assertNotNull(drop(npc, "Enhanced crystal weapon seed"));
+		}
+	}
+
 	/**
 	 * Loot handed over on the tick a pocket was picked is thieving, which the game sends the way it
 	 * sends a drop; the next tick's is a kill again. The line arrives as spam, not a game message.
