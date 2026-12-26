@@ -15,7 +15,8 @@ lists no uniques, such as the Kraken, has no Any unique, and its card opens on a
 a wyrm's or a hydra's uniques are all better on a Slayer task, so their Any unique has both rates,
 1 in 1,019 off task and 1 in 204 on for a drake. A drop you have had more or less often than most
 players would have wears a chip, from **Very lucky** to **Very dry**; a usual count wears none.
-**All monsters** opens your recorded history.
+**All monsters** opens your recorded history: each monster with pictures of its drops and how many of
+each you have had. For a raid these are its rewards, without its Any unique.
 The footer counts a single activity in its own units, such as chests. Mixed activities count
 as attempts. **Back** on the current monster returns to it. Without one, use **Close**.
 
