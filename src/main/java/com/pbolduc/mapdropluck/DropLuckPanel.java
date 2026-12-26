@@ -322,9 +322,9 @@ final class DropLuckPanel extends JPanel
 		 * without an ellipsis, and "Duke Sucellus (awakened)" would lose the word that tells its log apart.
 		 */
 		int width = WIDTH - 14 - ROW_GAP - back.getPreferredSize().width;
-		JPanel bar = bar(ROW_GAP, new Color(0x3a2e1a), null, label("<html><body width='" + width
-			+ "'>Now killing <font color='#ffffff'>" + escape(monster.npc) + "</font></body></html>",
-			LIGHT_GRAY_COLOR), back);
+		JPanel bar = bar(ROW_GAP, new Color(0x3a2e1a), null, label("<html><body width='" + width + "'>"
+			+ ("kill".equals(monster.unit) ? "Now killing " : "Latest ") + "<font color='#ffffff'>" + escape(monster.npc)
+			+ "</font></body></html>", LIGHT_GRAY_COLOR), back);
 		bar.setBorder(new CompoundBorder(
 			BorderFactory.createLineBorder(new Color(0x7a5410)), new EmptyBorder(3, 6, 3, 6)));
 		clickable(bar, () -> open(null, null));
@@ -334,7 +334,7 @@ final class DropLuckPanel extends JPanel
 	private void buildCard(Monster monster, boolean isNow, @Nullable String[] pin, long now, boolean first)
 	{
 		boolean pinnedHere = pin != null && monster.npc.equalsIgnoreCase(pin[0]);
-		String eyebrow = DropLuckView.eyebrow(opened != null, isNow, pinnedHere);
+		String eyebrow = DropLuckView.eyebrow(monster, opened != null, isNow, pinnedHere);
 		/* Only as the first row: under the Now killing bar it would name the section halfway down it. */
 		namesItself = first && eyebrow.isEmpty();
 		JLabel left = label(namesItself ? HEADING : eyebrow, LIGHT_GRAY_COLOR);

@@ -651,6 +651,44 @@ public class DropLuckPanelTest
 		assertTrue("the second right of the first", second.getX() > first.getX());
 	}
 
+	/** A raid's chest was searched, not killed, and nobody is killing it now. */
+	@Test
+	public void aRaidIsNamedAsAnActivityAndNotAKill()
+	{
+		log.recordRaid(RaidOdds.XERIC, Arrays.asList(new ItemStack(995, 1)),
+			item -> RaidOdds.xeric(item, false, 60_000, 30_000));
+		panel.refresh();
+		assertTrue(words(), words().contains("Last completed just now · 1 recorded raid"));
+		assertTrue(SidebarWords.press(panel, "All monsters ›"));
+		assertTrue(words(), words().contains("Latest Chambers of Xeric"));
+		now += LootLog.CURRENT_MS + 1;
+		panel.refresh();
+		assertTrue(SidebarWords.press(panel, "Close"));
+		assertTrue(words(), words().contains("Last activity"));
+		assertFalse(words(), words().contains("Last monster killed"));
+	}
+
+	@Test
+	public void aBigSearchCountsFiveSearchesOnTheCard()
+	{
+		log.recordSearches(RewardReaders.TEMPOROSS, Arrays.asList(new ItemStack(995, 1)), 5);
+		panel.refresh();
+		assertTrue(words(), words().contains("Last searched just now · 5 recorded searches"));
+		assertTrue(words(), words().contains("Next 100 searches"));
+		assertTrue(DropLuckSidebar.countedText(log.monsters()).contains("5 searches counted"));
+	}
+
+	@Test
+	public void theHistoryTotalNamesTheUnitUntilDifferentSourcesAreMixed()
+	{
+		log.recordEvent("Barrows", Arrays.asList(new ItemStack(995, 1)), null, true);
+		panel.refresh();
+		assertTrue(DropLuckSidebar.countedText(log.monsters()).contains("1 chest counted"));
+		kill("Abyssal demon", 995);
+		panel.refresh();
+		assertTrue(DropLuckSidebar.countedText(log.monsters()).contains("2 attempts across 2 sources"));
+	}
+
 	/**
 	 * A raid's table has a row for Any unique and marks none of its rewards a unique, so the grid of
 	 * pictures beside that row was empty, and before a first unique the box had no picture either.
