@@ -127,7 +127,7 @@ final class DropLuckSidebar extends PluginPanel
 	void refresh()
 	{
 		boolean in = loggedIn.getAsBoolean();
-		boolean isPaused = in && LootLog.PAUSED.equals(log.summary());
+		boolean isPaused = in && log.paused();
 		card.refresh();
 		loggedOut.setVisible(!in);
 		paused.setVisible(isPaused);
@@ -145,7 +145,7 @@ final class DropLuckSidebar extends PluginPanel
 		counted.setText(countedText(log.monsters()));
 	}
 
-	/** A raid and a chest are both attempts. Neither is a monster kill. */
+	/** Counts in their own units, or attempts where the log spans different activities. */
 	static String countedText(java.util.List<LootLog.Monster> monsters)
 	{
 		if (monsters.isEmpty())
@@ -153,13 +153,8 @@ final class DropLuckSidebar extends PluginPanel
 			return "";
 		}
 		LootLog.Monster first = monsters.get(0);
-		long total = 0;
-		boolean mixed = false;
-		for (LootLog.Monster monster : monsters)
-		{
-			total += monster.kills;
-			mixed |= !first.unit.equals(monster.unit);
-		}
+		long total = LootLog.attempts(monsters);
+		boolean mixed = monsters.stream().anyMatch(monster -> !first.unit.equals(monster.unit));
 		String count = mixed ? DropOdds.count(total) + " attempts" : DropLuckView.units(first, total);
 		if (monsters.size() == 1)
 		{

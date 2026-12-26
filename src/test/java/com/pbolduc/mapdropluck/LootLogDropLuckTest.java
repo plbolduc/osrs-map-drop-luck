@@ -1058,6 +1058,42 @@ public class LootLogDropLuckTest
 		assertEquals(0, drop("Royal Titans", "Bran").sharedWatched);
 	}
 
+	/** The pet and the crown have separate odds but came from one fight. */
+	@Test
+	public void titansCountFightsOnceInBothTotals()
+	{
+		kill("Eldric the Ice King", BONES);
+		assertEquals("1 kill across 2 sources", DropLuckSidebar.countedText(log.monsters()));
+		assertEquals("1 observed loot kill across 2 monsters", log.summary());
+		kill("Branda the Fire Queen", BONES);
+		assertEquals("2 kills across 3 sources", DropLuckSidebar.countedText(log.monsters()));
+		assertEquals(2, monster("Royal Titans").kills);
+		assertEquals(1, monster("Eldric the Ice King").kills);
+		assertEquals(1, monster("Branda the Fire Queen").kills);
+	}
+
+	/** Pages count for Bran alone. A shared kill counts for the crown alone. Both still count once. */
+	@Test
+	public void sharedAndPagesOnlyFightsSurviveTheOverlap()
+	{
+		String titan = "Branda the Fire Queen";
+		kill(titan, PAGES);
+		assertEquals("1 kill counted", DropLuckSidebar.countedText(log.monsters()));
+		int tick = game.client().getTickCount();
+		log.onHitsplat(titan, true, false, 60, tick);
+		log.onHitsplat(titan, false, true, 40, tick);
+		kill(titan, BONES);
+		assertEquals("2 kills across 2 sources", DropLuckSidebar.countedText(log.monsters()));
+		kill(titan, BONES);
+		assertEquals("3 kills across 2 sources", DropLuckSidebar.countedText(log.monsters()));
+		log.recordEvent("Barrows", Arrays.asList(new ItemStack(COINS, 1)), null, true);
+		assertEquals("4 attempts across 3 sources", DropLuckSidebar.countedText(log.monsters()));
+		log.flush();
+		var restored = new LootLog(game.client(), store, new Gson(), LootLog.NotableItems.NONE);
+		restored.onTick(1, 0, 0);
+		assertEquals("4 attempts across 3 sources", DropLuckSidebar.countedText(restored.monsters()));
+	}
+
 	/**
 	 * Bran is rolled once a Royal Titans fight, at whichever titan is looted, so a fight counts one kill
 	 * of "Royal Titans" whichever it was, and neither titan has a Bran of its own. The titan is still
