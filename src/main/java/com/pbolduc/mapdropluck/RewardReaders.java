@@ -33,6 +33,7 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import lombok.AllArgsConstructor;
 import net.runelite.client.game.ItemStack;
 
 /**
@@ -77,11 +78,19 @@ class RewardReaders
 
 	private final LootLog log;
 
-	/** Per pool, its count of rewards left as last read, and the searches spent since its last receipt. */
+	/** Per pool, its count of rewards left as last read. */
 	private final Map<String, Integer> counters = new HashMap<>();
-	private final Map<String, int[]> spent = new HashMap<>();
-	/** Receipts waiting for the tick to end: pool, items, tick. */
-	private final List<Object[]> receipts = new ArrayList<>();
+	/** Per pool, the searches spent since its last receipt, by the tick each was spent on: each expires alone. */
+	private final Map<String, Map<Integer, Integer>> spent = new HashMap<>();
+	/** Receipts waiting for the tick to end, each with its pool. */
+	private final List<Receipt> receipts = new ArrayList<>();
+
+	@AllArgsConstructor
+	private static final class Receipt
+	{
+		final String pool;
+		final List<ItemStack> items;
+	}
 
 	/** The Chambers raid just ended: team points, personal points, and whether Challenge Mode, null until read. */
 	@Nullable
@@ -107,38 +116,36 @@ class RewardReaders
 		Integer before = counters.put(pool, value);
 		if (before != null && value < before)
 		{
-			int[] fall = spent.computeIfAbsent(pool, k -> new int[2]);
-			fall[0] += before - value;
-			fall[1] = tick;
+			spent.computeIfAbsent(pool, k -> new HashMap<>()).merge(tick, before - value, Integer::sum);
 		}
 	}
 
 	/** A reward pool's receipt from the loot tracker, settled at the tick's end; see {@link #tick}. */
-	void searched(String pool, Collection<ItemStack> items, int tick)
+	void searched(String pool, Collection<ItemStack> items)
 	{
-		receipts.add(new Object[] {pool, new ArrayList<>(items), tick});
+		receipts.add(new Receipt(pool, new ArrayList<>(items)));
 	}
 
-	/** The tick is over: each receipt is the searches its pool's counter fell by. */
+	/**
+	 * The tick is over: each receipt is the searches its pool's counter fell by. Old falls go first, so
+	 * a receipt never takes one that is past its time, even after a gap in ticks.
+	 */
 	List<LootLog.Notable> tick(int tick)
 	{
-		List<LootLog.Notable> drops = new ArrayList<>();
-		for (Object[] receipt : receipts)
+		for (Map<Integer, Integer> falls : spent.values())
 		{
-			String pool = (String) receipt[0];
-			int[] fall = spent.remove(pool);
-			@SuppressWarnings("unchecked")
-			Collection<ItemStack> items = (Collection<ItemStack>) receipt[1];
-			if (fall == null || fall[0] < 1 || fall[0] > LootLog.MAX_SEARCHES)
-			{
-				/* No fall seen beside it, or one too large to be a receipt's: its count is unknown. */
-				drops.addAll(log.noteEvent(pool));
-				continue;
-			}
-			drops.addAll(log.recordSearches(pool, items, fall[0]));
+			falls.keySet().removeIf(at -> tick - at > STALE_TICKS);
+		}
+		List<LootLog.Notable> drops = new ArrayList<>();
+		for (Receipt receipt : receipts)
+		{
+			Map<Integer, Integer> falls = spent.remove(receipt.pool);
+			int searches = falls == null ? 0 : falls.values().stream().mapToInt(Integer::intValue).sum();
+			/* No fall seen beside it, or one too large to be a receipt's: its count is unknown. */
+			drops.addAll(searches < 1 || searches > LootLog.MAX_SEARCHES
+				? log.noteEvent(receipt.pool) : log.recordSearches(receipt.pool, receipt.items, searches));
 		}
 		receipts.clear();
-		spent.values().removeIf(fall -> tick - fall[1] > STALE_TICKS);
 		return drops;
 	}
 
