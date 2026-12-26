@@ -30,12 +30,10 @@ import java.util.List;
 /**
  * The kill log's totals in the shape OSRS Map Companion sends them to osrs-map.com.
  *
- * <p>This plugin sends nothing anywhere. These classes exist because a player who also runs the
- * companion, and has chosen to share their loot there, should see the same Drop luck on the map that
- * they see in this sidebar; {@link CompanionBridge} hands these totals to the companion inside the
- * client, and the companion decides whether they leave the machine. So the field names are the
- * map's wire format, owned by the companion's {@code CompanionSnapshot}, and a rename here is a
- * rename there: change them only together.
+ * <p>This plugin sends nothing anywhere. These are the totals {@link CompanionBridge} would hand, inside
+ * the client, to a companion that asks for them; none released does, since the companion shares a log
+ * of its own. The field names are the map's wire format, owned by the companion's
+ * {@code CompanionSnapshot}, and a rename here is a rename there: change them only together.
  *
  * <p>Every monster is tracked; a monster with no supported rate carries its kills and the
  * collection items actually seen, and the map gives it no odds. These counts are never backfilled

@@ -26,15 +26,13 @@ since your last drop, and when a rare drop lands, a chat line says how lucky it 
   <img src="docs/mockups/chat-drop-luck.png" width="455" alt="Drop luck: Abyssal whip after 780 recorded kills, drier than 78% of players.">
 </p>
 
-## Works with osrs-map.com
+## With OSRS Map Companion
 
-[OSRS Map Companion](https://github.com/plbolduc/osrs-map-companion) can show your kill totals
-on [osrs-map.com](https://osrs-map.com) when you share loot. Companion 1.12.0 shares its own
-log. With that version, kills recorded only in Drop Luck stay in RuneLite.
+[OSRS Map Companion](https://github.com/plbolduc/osrs-map-companion) has Drop luck as well, and can
+show it on [osrs-map.com](https://osrs-map.com) when you share loot there. Use either one, or both:
+each keeps its own log, a drop is announced once and one box shows.
 
-A Companion version that receives Drop Luck totals uses your existing sharing choices.
-Keep pet sharing off to keep pets private, including a pet you pin. Only Companion
-connects to the website.
+Drop Luck itself never connects to a website.
 
 <p>
   <img src="docs/mockups/osrs-map-drop-luck.png" width="600" alt="osrs-map.com with the companion connected: the Drop luck panel on Nex beside the world map, with each unique's rate, how many were had, and a 57% chance in the next 100 kills.">

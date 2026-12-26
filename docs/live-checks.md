@@ -25,6 +25,8 @@ against this plugin yet: the human performs every login and game action, with `.
       card does. Stop for ten minutes, or kill something with no rated drops: it goes. Turn
       *On-screen box* off: it goes at once.
 - [ ] Install beside a companion with a log: one chat line says the history came across, and only once.
+- [ ] Install a companion that copies, for a character with a log here and none there: its card shows
+      this plugin's kills, and this plugin's card is unchanged.
 
 ## Carried over from the companion
 

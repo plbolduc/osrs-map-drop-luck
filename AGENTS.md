@@ -7,11 +7,11 @@ what, that nothing leaves the machine, and how to commit.
 - **Done means** `./gradlew clean build -PruneLiteVersion=1.13.10` passes, and a test added for a
   fix fails when the fix is reverted.
 - **This plugin talks to no server.** `OfflineTest` holds it to that. Anything that would need the
-  network belongs in OSRS Map Companion, through [the bridge](docs/companion-bridge.md).
-- **It is Drop luck, moved out of OSRS Map Companion.** The card, the odds and the log are that
-  plugin's code, and the map's `lib/drop-luck.ts` mirrors the arithmetic. A change to a rate, a
-  threshold or a sentence is a change to all of them while the companion keeps its own copy; a
-  change to `DropLuckWire` or the bridge's messages is a change to the companion's receiver.
+  network belongs in OSRS Map Companion.
+- **It is OSRS Map Companion's Drop luck, on its own.** Both plugins keep the whole feature. The
+  card, the odds and the log are the same code in two styles, and the map's `lib/drop-luck.ts`
+  mirrors the arithmetic. A change to a rate, a threshold, a rule or a sentence is a change to all
+  of them, with its test in both plugins.
 - **The plugin's game readers are unverified until seen in a live client.** A green build does not
   prove an id, a varbit or an event order; [`docs/live-checks.md`](docs/live-checks.md) lists
   what still needs checking in game.

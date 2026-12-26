@@ -44,7 +44,7 @@ document; keep the comment about the current rule.
 **Nothing leaves the machine.** The plugin makes no network request, and the README says so to
 players choosing it. `OfflineTest` reads the source for anything that could open a connection. A
 feature that needs the network belongs in OSRS Map Companion, which has the consent, the sharing
-settings and the Hub warning for it; hand it data through the [bridge](docs/companion-bridge.md).
+settings and the Hub warning for it.
 
 **What the Plugin Hub allows.** No reflection, `Thread.sleep`, `Thread.interrupt`, threads of the
 plugin's own, `KeyboardFocusManager`, or new `Gson` instances. Nothing automates input, and the
@@ -68,13 +68,15 @@ are named constants in `CollectionItemCatalog`, whose count floors refuse a read
 is written at most every thirty seconds. Every way a session ends must write what is pending:
 logout, a character switch, `shutDown`, and `ClientShutdown`, because closing RuneLite does not
 call `shutDown`. The config group, `mapdropluck`, and the keys in `LootLog` are where every
-player's log lives: renaming one loses every log.
+player's log lives: renaming one loses every log. OSRS Map Companion also reads the log, the pin and
+the diary reading there by those names, to start a character it has no log for from this one's.
 
-**The companion's contract.** `DropLuckWire`'s field names are the map's wire format, which the
-companion sends on; `docs/companion-bridge.md` is the contract and `CompanionBridgeTest` holds this
-side of it. `unique-rates.json`, `DropOdds` and `DropLuckView` have twins in the map's
-`lib/drop-luck.ts` and changes to the two ship together.
-The bridge fixture also lives in Companion’s harness. Refresh both copies in the same change.
+**The companion's copy.** OSRS Map Companion keeps the whole feature too, so a change to a rule here
+is made there as well, with its test, and the other way round. `unique-rates.json`, `DropOdds` and
+`DropLuckView` also have twins in the map's `lib/drop-luck.ts`, and changes to them ship together.
+`DropLuckWire`'s field names are the map's wire format: [the bridge](docs/companion-bridge.md) is the
+contract for them, `CompanionBridgeTest` holds this side of it, and its fixture also lives in the
+companion's tests. Refresh both copies in the same change.
 
 **Tests.** A test for a fix must fail when the fix is reverted, so revert it once and check. Do
 not delete, skip or loosen a test to make it pass. Rewrite one only when the behaviour changed on

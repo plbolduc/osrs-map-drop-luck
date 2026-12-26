@@ -75,9 +75,9 @@ import net.runelite.client.util.ImageUtil;
  * Drop luck: how lucky or dry a player is on each monster, from a kill log kept on this machine.
  *
  * <p>This class only routes the client's events to {@link LootLog}, which does the counting, and
- * puts the answer in the sidebar and the chat. It sends nothing over the network. A player who also
- * runs OSRS Map Companion can see the same card on osrs-map.com; {@link CompanionBridge} hands the
- * companion the totals, and the companion's own sharing settings decide the rest.
+ * puts the answer in the sidebar and the chat. It sends nothing over the network. OSRS Map Companion
+ * has Drop luck too, with a log of its own that a player can share on osrs-map.com;
+ * {@link #companionShows} keeps the two from saying everything twice.
  */
 @PluginDescriptor(
 	name = "Drop Luck",

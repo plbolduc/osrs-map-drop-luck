@@ -1,16 +1,19 @@
 # Companion bridge
 
-How this plugin hands its kill-log totals to OSRS Map Companion, so a player who shares loot there
-keeps seeing Drop luck on osrs-map.com. Both plugins keep this contract; `CompanionBridge` is this
-side of it, and its tests are `CompanionBridgeTest`.
+How this plugin can hand its kill-log totals to OSRS Map Companion, inside the client.
+`CompanionBridge` is this side of it, and its tests are `CompanionBridgeTest`.
+
+**No released companion listens.** It keeps a log of its own, as this plugin does, and that is the one
+it shares on osrs-map.com. Its side of the bridge was written and then taken out on 20 December 2026,
+before any release. Until a companion says `hello`, this plugin builds nothing for it.
 
 ## Why there is a bridge at all
 
-Drop luck began inside the companion, which sent the log's totals to the map with every snapshot.
-With the log moved here, the companion has nothing to send unless something hands it the totals.
-This plugin must not send them itself: it promises to reach no server (`OfflineTest`), and the
-companion already has the player's consent, sharing settings, size limits and Hub warning for
-exactly this data. So the totals travel inside the client and the companion does what it did.
+Drop luck began inside the companion, which sends the log's totals to the map with every snapshot.
+The plan was for the log to live only here, which would leave the companion nothing to send unless
+something handed it the totals. This plugin must not send them itself: it promises to reach no server
+(`OfflineTest`), and the companion already has the player's consent, sharing settings, size limits
+and Hub warning for exactly this data. So the totals would travel inside the client.
 
 ## The messages
 
@@ -47,17 +50,10 @@ on to the map. Monsters arrive in the order the map's cap keeps, with one row pa
 This plugin builds nothing until it has heard `hello`, so a player without the companion pays
 nothing for the bridge. With a listener, changed totals or a pin change go on the next tick.
 An unchanged log is sent only at the ten-tick heartbeat. Chat announcements do not decide
-when a message goes out. It never sends the totals over the network, and it reads the companion's
-settings only to copy a character's history once (`CompanionHistory`) and to see whether an older
-companion is printing its own chat line.
+when a message goes out. It never sends the totals over the network. It reads the companion's settings
+only to copy a character's history once (`CompanionHistory`) and to see whether the companion shows
+its own chat line and box.
 
-The companion, from the release that listens, keeps no kill log of its own: it says `hello`, keeps
-the latest `loot`, and sends it under the same `shareLoot` setting as before. It leaves its old
-`lootLogV2` values in place, so a player who installs this plugin later still has a history to copy.
-
-## Release order
-
-The companion's change waits for this plugin to be live on the Plugin Hub, because a companion that
-stops counting before players can install this plugin loses everyone's Drop luck for the review gap.
-Until then the companion keeps its own log and sends it as always, and this plugin, if installed,
-counts the same kills beside it and stays quiet in the chat while the companion's line is on.
+A companion that listens keeps no kill log of its own: it says `hello`, keeps the latest `loot`, and
+sends it under its `shareLoot` setting. It leaves its old `lootLogV2` values in place, so a player
+who installs this plugin later still has a history to copy.

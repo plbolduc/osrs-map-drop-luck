@@ -1,8 +1,8 @@
 # Every feature, in full
 
 The README is the Plugin Hub page and says what the plugin does in a few lines. This is every rule
-behind the card, monster by monster. It is OSRS Map Companion's *Drop luck* section, carried over
-with the feature; the two stay in step while the companion still has its own copy.
+behind the card, monster by monster. OSRS Map Companion's *Drop luck* follows the same rules, so a
+change to one is a change to both.
 
 ## Drop luck
 
@@ -95,11 +95,10 @@ once that the history came across. Kills an older log kept under *Dusk* move to 
 Guardians. Their drops are watched from your first kill after that, so no wait is claimed for
 kills whose drops were not counted.
 
+It works the other way too: OSRS Map Companion starts a character it has no log for from a copy of
+this plugin's, once.
+
 ## On osrs-map.com
 
-Drop Luck talks to no server. Companion 1.12.0 counts kills independently and can share
-its own log with the website. A kill recorded only in Drop Luck stays local with that
-version. The [companion bridge](companion-bridge.md) starts sending local readings when
-a compatible Companion identifies itself. That version uses the player's existing loot
-and pet settings. With pet sharing off the map receives neither a pet row nor a pet pin.
-The local pin stays on the card.
+Drop Luck talks to no server. To see your luck on the website, run OSRS Map Companion and share loot
+there. It sends the log it keeps itself, under its own loot and pet settings.

@@ -43,7 +43,7 @@ import static net.runelite.client.ui.ColorScheme.DARK_GRAY_COLOR;
  *
  * <p>These are OSRS Map Companion's, carried over unchanged with the card, so the card looks the
  * same in either plugin's sidebar and a fix to one is a fix that can be copied to the other. A
- * player who has both open side by side during the move should not be able to tell them apart.
+ * player who has both open side by side should not be able to tell them apart.
  */
 final class Sidebar
 {
