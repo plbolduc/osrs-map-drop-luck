@@ -27,7 +27,9 @@ package com.pbolduc.mapdropluck;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
+import java.util.function.IntFunction;
 import javax.annotation.Nullable;
+import lombok.AllArgsConstructor;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.ui.overlay.infobox.InfoBox;
 
@@ -42,61 +44,47 @@ import net.runelite.client.ui.overlay.infobox.InfoBox;
  */
 final class DropLuckInfoBox extends InfoBox
 {
-	/** Which monster and drop this box is about; a change of either is a new box with a new picture. */
-	final String key;
-	private String text = "";
-	private Color color = Color.WHITE;
-	private String tooltip = "";
+	/** What the box says, published together to the overlay that draws it. */
+	volatile Glance current;
 
-	DropLuckInfoBox(BufferedImage image, Plugin plugin, String key)
+	DropLuckInfoBox(BufferedImage image, Plugin plugin, Glance current)
 	{
 		super(image, plugin);
-		this.key = key;
+		this.current = current;
 	}
 
-	void show(String text, Color color, String tooltip)
+	/** The drop's picture, or the plugin's own for a drop with no item id yet, which the game cannot draw. */
+	static BufferedImage picture(Glance glance, IntFunction<BufferedImage> items, BufferedImage own)
 	{
-		this.text = text;
-		this.color = color;
-		this.tooltip = tooltip;
+		return glance.itemId > 0 ? items.apply(glance.itemId) : own;
 	}
 
 	@Override
 	public String getText()
 	{
-		return text;
+		return current.text;
 	}
 
 	@Override
 	public Color getTextColor()
 	{
-		return color;
+		return current.color;
 	}
 
-	@Nullable
 	@Override
 	public String getTooltip()
 	{
-		return tooltip;
+		return current.tooltip;
 	}
 
 	/** What the box says about a monster, or nothing; a pure function, so it is tested without a client. */
+	@AllArgsConstructor
 	static final class Glance
 	{
-		final String key;
 		final int itemId;
 		final String text;
 		final Color color;
 		final String tooltip;
-
-		Glance(String key, int itemId, String text, Color color, String tooltip)
-		{
-			this.key = key;
-			this.itemId = itemId;
-			this.text = text;
-			this.color = color;
-			this.tooltip = tooltip;
-		}
 	}
 
 	/**
@@ -115,8 +103,7 @@ final class DropLuckInfoBox extends InfoBox
 		Color color = shown >= DropOdds.VERY ? DropLuckPanel.VERY_DRY : shown >= DropOdds.NOTABLE ? DropLuckPanel.DRY : Color.WHITE;
 		String tooltip = monster.npc + "</br>" + drop.item + ": " + DropLuckView.units(monster, drop.sinceLast)
 			+ (drop.obtained > 0 ? " since the last" : " so far") + "</br>" + capitalised(DropOdds.waitSoFar(drop.sinceKills(), drop.rate()));
-		return new Glance(monster.npc + "|" + drop.item, DropLuckView.pictured(monster, drop).itemId,
-			compact(drop.sinceLast), color, tooltip);
+		return new Glance(DropLuckView.pictured(monster, drop).itemId, compact(drop.sinceLast), color, tooltip);
 	}
 
 	private static String capitalised(String text)

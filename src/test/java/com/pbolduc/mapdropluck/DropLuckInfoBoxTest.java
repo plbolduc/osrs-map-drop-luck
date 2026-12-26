@@ -27,12 +27,14 @@ package com.pbolduc.mapdropluck;
 
 import com.google.gson.Gson;
 import java.awt.Color;
+import java.awt.image.BufferedImage;
 import java.util.Collections;
 import net.runelite.client.events.ServerNpcLoot;
 import net.runelite.client.game.ItemStack;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
@@ -41,9 +43,11 @@ public class DropLuckInfoBoxTest
 {
 	private final TestGame game = new TestGame();
 	private final LootLog log = new LootLog(game.client(), new TestStore(), new Gson(), LootLog.NotableItems.NONE);
+	private long now = System.currentTimeMillis();
 
 	public DropLuckInfoBoxTest()
 	{
+		log.clock(() -> now);
 		game.login("Example", 444, 3222, 3218, 0);
 		game.nameItem(995, "Coins");
 		game.nameItem(4151, "Abyssal whip");
@@ -109,6 +113,35 @@ public class DropLuckInfoBoxTest
 		assertNotNull("the trinket is counted", man);
 		assertNull(DropLuckInfoBox.glance(man, null));
 		assertNull(DropLuckInfoBox.glance(null, null));
+	}
+
+	/** The box follows the pin as the card does, and goes with the card's own idea of what is being killed. */
+	@Test
+	public void theBoxUsesThePinnedRowAndExpiresWithTheCard()
+	{
+		kills("Abyssal demon", 1);
+		log.pin("Abyssal demon", "Abyssal head");
+		DropLuckInfoBox.Glance glance = log.glance();
+		assertTrue(glance.tooltip, glance.tooltip.contains("Abyssal head"));
+		DropLuckInfoBox box = new DropLuckInfoBox(new BufferedImage(20, 20, BufferedImage.TYPE_INT_ARGB),
+			new DropLuckPlugin(), glance);
+		assertEquals("1", box.getText());
+		assertEquals(glance.color, box.getTextColor());
+		assertEquals(glance.tooltip, box.getTooltip());
+		now += LootLog.CURRENT_MS + 1;
+		assertNull(log.glance());
+	}
+
+	/** Nothing here has fallen and no vocabulary has named the whip, so there is no item to ask the game to draw. */
+	@Test
+	public void aDropWithNoItemIdYetWearsThePluginsOwnPicture()
+	{
+		kills("Abyssal demon", 1);
+		BufferedImage own = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+		BufferedImage whip = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+		assertSame(own, DropLuckInfoBox.picture(log.glance(), id -> whip, own));
+		log.record(new ServerNpcLoot(game.npc("Abyssal demon"), Collections.singletonList(new ItemStack(4151, 1))), null);
+		assertSame(whip, DropLuckInfoBox.picture(log.glance(), id -> whip, own));
 	}
 
 	@Test

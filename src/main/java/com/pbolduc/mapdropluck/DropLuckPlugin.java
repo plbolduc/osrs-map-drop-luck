@@ -381,15 +381,13 @@ public class DropLuckPlugin extends Plugin
 		{
 			say(Words.of("luck.copied"));
 		}
-		/* Nothing is read between grinds: the box only speaks about the monster being killed. */
-		String current = config.infoBox() ? lootLog.current() : null;
-		showBox(current == null ? null : DropLuckInfoBox.glance(DropLuckView.find(lootLog.monsters(), current), lootLog.pin()));
+		showBox(config.infoBox() ? lootLog.glance() : null);
 	}
 
-	/** The box over the game for {@code glance}, made anew when its monster or drop changes. Client thread. */
+	/** The box over the game for {@code glance}, made anew when its picture changes. Client thread. */
 	private void showBox(@Nullable DropLuckInfoBox.Glance glance)
 	{
-		if (box != null && (glance == null || !box.key.equals(glance.key)))
+		if (box != null && (glance == null || box.current.itemId != glance.itemId))
 		{
 			infoBoxManager.removeInfoBox(box);
 			box = null;
@@ -400,10 +398,10 @@ public class DropLuckPlugin extends Plugin
 		}
 		if (box == null)
 		{
-			box = new DropLuckInfoBox(itemManager.getImage(glance.itemId), this, glance.key);
+			box = new DropLuckInfoBox(DropLuckInfoBox.picture(glance, itemManager::getImage, navButton.getIcon()), this, glance);
 			infoBoxManager.addInfoBox(box);
 		}
-		box.show(glance.text, glance.color, glance.tooltip);
+		box.current = glance;
 	}
 
 	@Subscribe

@@ -1826,52 +1826,64 @@ public class LootLog
 		List<Monster> out = new ArrayList<>();
 		for (Map.Entry<String, Tally> entry : ordered(pinnedNpc()))
 		{
-			Tally tally = entry.getValue();
-			List<Rate> watched = rates(entry.getKey());
-			ensureTracked(tally, watched);
-			List<Drop> drops = new ArrayList<>();
-			for (String item : dropOrder(tally, watched, false))
-			{
-				Rate rate = rateFor(watched, item);
-				/* A set has no picture of its own: the piece that fell, else the one that stands for it. */
-				boolean set = rate != null && rate.pieces != null && !rate.pieces.isEmpty();
-				String stands = set ? setPicture(item, rate.pieces) : item;
-				/* Progress towards a piece is always that piece, never a step that fell on the way. */
-				Integer id = set && !stands.equals(rate.pieces.get(0)) ? notables.idFor(stands) : null;
-				if (id == null)
-				{
-					id = tally.itemIds.get(item);
-				}
-				if (id == null)
-				{
-					id = notables.idFor(stands);
-				}
-				Integer since = tally.trackedSince.get(item);
-				boolean boost = rate != null && rate.boost != null;
-				double[] sharedSinceLast = sharedSince(tally, rate, tally.sharedAtLast.get(item));
-				double[] sharedWatched = sharedSince(tally, rate, tally.sharedAtStart.get(item));
-				int[] at = tally.atWindow.get(item);
-				drops.add(new Drop(item, id == null ? -1 : id, tally.obtained.getOrDefault(item, 0),
-					tally.kills - baseline(tally, item), tally.kills - (since == null ? 0 : since),
-					boost ? boosted(tally, rate) - tally.boostedAtLast.getOrDefault(item, 0) : 0,
-					boost ? boosted(tally, rate) - tally.boostedAtStart.getOrDefault(item, 0) : 0,
-					rate == null ? null : rate.oneIn,
-					boost ? rate.boost.oneIn : null, boost ? rate.boost.when : null,
-					(int) sharedSinceLast[0], sharedSinceLast[1], (int) sharedWatched[0], sharedWatched[1],
-					rate == null || rate.mvp == null ? 1 : rate.mvp, rate != null && Boolean.TRUE.equals(rate.unique),
-					at == null ? null : at[1]));
-			}
-			boolean shares = anyRow(watched, "kills", "shared");
-			int shared = 0;
-			for (Rate rate : shares ? watched : Collections.<Rate>emptyList())
-			{
-				/* Every rated row counts a shared kill, so the most any row saw is how many there were. */
-				shared = Math.max(shared, (int) tally.weighted.getOrDefault(rate.item, new double[2])[0]);
-			}
-			out.add(new Monster(entry.getKey(), tally.kills, tally.lastKillMs, drops, anyRow(watched, "kills", "solo") && !shares,
-				unit(watched), Math.min(shared, tally.kills), wholeOf.get(key(entry.getKey()))));
+			out.add(monster(entry.getKey(), entry.getValue()));
 		}
 		return out;
+	}
+
+	/** The box over the game needs only the last opponent, even with a full history. */
+	@Nullable
+	synchronized DropLuckInfoBox.Glance glance()
+	{
+		String npc = ordinary ? current() : null;
+		return npc == null ? null : DropLuckInfoBox.glance(monster(npc, tallies.get(npc)), pin());
+	}
+
+	private Monster monster(String npc, Tally tally)
+	{
+		List<Rate> watched = rates(npc);
+		ensureTracked(tally, watched);
+		List<Drop> drops = new ArrayList<>();
+		for (String item : dropOrder(tally, watched, false))
+		{
+			Rate rate = rateFor(watched, item);
+			/* A set has no picture of its own: the piece that fell, else the one that stands for it. */
+			boolean set = rate != null && rate.pieces != null && !rate.pieces.isEmpty();
+			String stands = set ? setPicture(item, rate.pieces) : item;
+			/* Progress towards a piece is always that piece, never a step that fell on the way. */
+			Integer id = set && !stands.equals(rate.pieces.get(0)) ? notables.idFor(stands) : null;
+			if (id == null)
+			{
+				id = tally.itemIds.get(item);
+			}
+			if (id == null)
+			{
+				id = notables.idFor(stands);
+			}
+			Integer since = tally.trackedSince.get(item);
+			boolean boost = rate != null && rate.boost != null;
+			double[] sharedSinceLast = sharedSince(tally, rate, tally.sharedAtLast.get(item));
+			double[] sharedWatched = sharedSince(tally, rate, tally.sharedAtStart.get(item));
+			int[] at = tally.atWindow.get(item);
+			drops.add(new Drop(item, id == null ? -1 : id, tally.obtained.getOrDefault(item, 0),
+				tally.kills - baseline(tally, item), tally.kills - (since == null ? 0 : since),
+				boost ? boosted(tally, rate) - tally.boostedAtLast.getOrDefault(item, 0) : 0,
+				boost ? boosted(tally, rate) - tally.boostedAtStart.getOrDefault(item, 0) : 0,
+				rate == null ? null : rate.oneIn,
+				boost ? rate.boost.oneIn : null, boost ? rate.boost.when : null,
+				(int) sharedSinceLast[0], sharedSinceLast[1], (int) sharedWatched[0], sharedWatched[1],
+				rate == null || rate.mvp == null ? 1 : rate.mvp, rate != null && Boolean.TRUE.equals(rate.unique),
+				at == null ? null : at[1]));
+		}
+		boolean shares = anyRow(watched, "kills", "shared");
+		int shared = 0;
+		for (Rate rate : shares ? watched : Collections.<Rate>emptyList())
+		{
+			/* Every rated row counts a shared kill, so the most any row saw is how many there were. */
+			shared = Math.max(shared, (int) tally.weighted.getOrDefault(rate.item, new double[2])[0]);
+		}
+		return new Monster(npc, tally.kills, tally.lastKillMs, drops, anyRow(watched, "kills", "solo") && !shares,
+			unit(watched), Math.min(shared, tally.kills), wholeOf.get(key(npc)));
 	}
 
 	/** What one of a monster's kills is: a Barrows "chest" opened, a Doom "run" claimed, else a "kill". */
