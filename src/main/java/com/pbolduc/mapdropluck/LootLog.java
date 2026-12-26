@@ -334,6 +334,35 @@ public class LootLog
 		 * and an older row's drops inside them can only be told apart with its count as they began.
 		 */
 		Map<String, int[]> atWindow = new LinkedHashMap<>();
+
+		/**
+		 * The kills of one monster kept under two names, the older name's first: Dusk's came before the
+		 * Guardians had a table. The table's kill numbers all shift together, so none of its waits or
+		 * watched counts changes. Only unrated collection sightings can carry over; an old collection item
+		 * that has a rate now was reset by {@link #ensureTracked}.
+		 */
+		Tally prepend(Tally old)
+		{
+			int offset = Math.min(old.kills, MAX_COUNT - kills);
+			kills += offset;
+			lastKillMs = Math.max(lastKillMs, old.lastKillMs);
+			trackedSince.replaceAll((item, start) -> start + offset);
+			killsAtLast.replaceAll((item, last) -> last + offset);
+			atWindow.values().forEach(at -> at[0] += offset);
+			collectionSince = collectionSince > 0 ? collectionSince + offset : Math.min(offset, old.collectionSince);
+			for (String item : old.collection)
+			{
+				collection.add(item);
+				obtained.merge(item, old.obtained.get(item), (a, b) -> Math.min(MAX_COUNT, a + b));
+				killsAtLast.putIfAbsent(item, Math.min(offset, old.killsAtLast.get(item)));
+				trackedSince.put(item, Math.min(offset, old.trackedSince.get(item)));
+				if (old.itemIds.containsKey(item))
+				{
+					itemIds.putIfAbsent(item, old.itemIds.get(item));
+				}
+			}
+			return this;
+		}
 	}
 
 	/** One row of the bundled table. Gson fills these by field name. */
@@ -416,21 +445,24 @@ public class LootLog
 	}
 
 	/**
-	 * The name a kill is counted under: the game's, or for a monster priced by version the version
-	 * at its combat level — null where the table prices none at that level. The level is read only
-	 * for those, so every other monster is counted exactly as it was. Loot that arrives under another
-	 * monster's name, Dusk's for the Grotesque Guardians, is counted under the table's name for it.
+	 * The name the table has for the monster this one's loot is: the Grotesque Guardians for Dusk. The
+	 * same for a loot event, an old save, a pinned drop and the task counter.
+	 */
+	private String lootName(String name)
+	{
+		return lootOf.getOrDefault(key(name), name);
+	}
+
+	/**
+	 * The name a kill is counted under: {@link #lootName}'s, or for a monster priced by version the
+	 * version at its combat level — null where the table prices none at that level. The level is read
+	 * only for those, so every other monster is counted exactly as it was.
 	 */
 	@Nullable
-	private String versionOf(String game, NPCComposition npc)
+	private String versionOf(String source, NPCComposition npc)
 	{
-		String named = lootOf.get(key(game));
-		if (named != null)
-		{
-			return named;
-		}
-		Map<Integer, String> byLevel = versions.get(key(game));
-		return byLevel == null ? game : byLevel.get(npc.getCombatLevel());
+		Map<Integer, String> byLevel = versions.get(key(source));
+		return byLevel == null ? source : byLevel.get(npc.getCombatLevel());
 	}
 
 	/** Stored [count, worth] pairs, keeping only what is one: never a null map, a null pair or another length. */
@@ -861,9 +893,10 @@ public class LootLog
 			return emptyList();
 		}
 		ensureLoaded();
-		tasks.onKill(game, client.getTickCount());
-		/* The fight ends with the kill, counted or not: a duo's damage must not carry into the next one. */
 		int tick = client.getTickCount();
+		String source = lootName(game);
+		tasks.onKill(source, tick);
+		/* The fight ends with the kill, counted or not: a duo's damage must not carry into the next one. */
 		long[] fight = fights.remove(fightOf.getOrDefault(key(game), key(game)));
 		boolean othersHit = fight != null && fight[1] > 0 && tick - fight[2] <= SHARED_TICKS;
 		boolean mvp = mvpAt != null && tick - mvpAt <= 2;
@@ -882,7 +915,7 @@ public class LootLog
 		{
 			return with(notable, noteKill(game, rates(game), emptySet(), tick));
 		}
-		String name = versionOf(game, event.getComposition());
+		String name = versionOf(source, event.getComposition());
 		if (name == null)
 		{
 			/* A version of this monster the table does not price, such as the quest's fight. */
@@ -1997,7 +2030,12 @@ public class LootLog
 			return null;
 		}
 		String[] parts = raw.split("\n", -1);
-		return parts.length == 2 && !parts[0].isEmpty() && !parts[1].isEmpty() ? parts : null;
+		if (parts.length != 2 || parts[0].isEmpty() || parts[1].isEmpty())
+		{
+			return null;
+		}
+		parts[0] = lootName(parts[0]);
+		return parts;
 	}
 
 	@Nullable
@@ -2190,10 +2228,20 @@ public class LootLog
 					{
 						tally.collectionSince = tally.kills;
 					}
-					ensureTracked(tally, rates(name));
+					ensureTracked(tally, rates(lootName(name)));
 					tallies.put(name, tally);
 				}
 			});
+			/* Both names can already exist in either order. Normalize both before joining them. */
+			for (String name : new ArrayList<>(tallies.keySet()))
+			{
+				String boss = lootName(name);
+				if (!boss.equals(name))
+				{
+					Tally earlier = tallies.remove(name);
+					tallies.merge(boss, earlier, Tally::prepend);
+				}
+			}
 			/* Retired rows cannot survive an unobserved catalog hiatus and later reappear as a
 			 * continuous drought. Store the normalized windows, still only in this character. */
 			if (!before.equals(gson.toJson(tallies, STORE_TYPE)))
