@@ -200,8 +200,10 @@ final class DropLuckPanel extends JPanel
 	@Nullable
 	private String allOf;
 	private Sort sort = Sort.RECENT;
-	/** Kept across rebuilds so typing is never interrupted; only the results under it are rebuilt. */
+	/** Left in place while the list is open, so typing is never interrupted; only what is round it is rebuilt. */
 	private final IconTextField search = new IconTextField();
+	private final JPanel listHead = column();
+	private final JPanel sorts = new JPanel(new GridLayout(1, 3, 0, 0));
 	private final JPanel results = column();
 	private String drawn = "";
 
@@ -277,77 +279,36 @@ final class DropLuckPanel extends JPanel
 
 	private void rebuild(List<Monster> monsters, @Nullable String current, @Nullable String[] pin, long now)
 	{
-		/*
-		 * A kill while the list is open redraws it, and removing the focused search field sends the
-		 * focus elsewhere — the next keystrokes went nowhere, every few seconds of a grind. The field
-		 * itself is kept across rebuilds, so giving the focus back is all a redraw owes it.
-		 */
-		boolean typing = containsFocus(search);
-		removeAll();
-		try
-		{
-			build(monsters, current, pin, now);
-		}
-		finally
-		{
-			if (typing && view == View.LIST)
-			{
-				search.requestFocusInWindow();
-			}
-		}
-	}
-
-	private static boolean containsFocus(Component component)
-	{
-		if (component.isFocusOwner())
-		{
-			return true;
-		}
-		if (component instanceof Container)
-		{
-			for (Component child : ((Container) component).getComponents())
-			{
-				if (containsFocus(child))
-				{
-					return true;
-				}
-			}
-		}
-		return false;
-	}
-
-	private void build(List<Monster> monsters, @Nullable String current, @Nullable String[] pin, long now)
-	{
 		namesItself = false;
+		Monster now0 = DropLuckView.find(monsters, current);
 		if (monsters.isEmpty())
 		{
-			revalidate();
-			repaint();
-			return;
+			removeAll();
 		}
-		Monster now0 = DropLuckView.find(monsters, current);
-		Monster shown = view == View.CARD
-			? (opened != null ? DropLuckView.find(monsters, opened) : DropLuckView.defaultMonster(monsters, current, pin))
-			: null;
-		if (view == View.CARD && opened != null && shown == null)
+		else if (view == View.LIST)
 		{
-			/* The opened monster left the log (forgotten, or evicted); fall back rather than show nothing. */
-			opened = null;
-			shown = DropLuckView.defaultMonster(monsters, current, pin);
+			buildList(monsters, pin, now, now0);
 		}
-		boolean bar = now0 != null && (view == View.LIST || shown == null || !shown.npc.equals(now0.npc));
-		if (bar)
+		else
 		{
-			add(nowBar(now0));
-			add(space(6));
-		}
-		if (view == View.LIST)
-		{
-			buildList(monsters, pin, now, bar);
-		}
-		else if (shown != null)
-		{
-			buildCard(shown, now0 != null && now0.npc.equals(shown.npc), pin, now, !bar);
+			removeAll();
+			Monster shown = opened != null ? DropLuckView.find(monsters, opened) : DropLuckView.defaultMonster(monsters, current, pin);
+			if (opened != null && shown == null)
+			{
+				/* The opened monster left the log (forgotten, or evicted); fall back rather than show nothing. */
+				opened = null;
+				shown = DropLuckView.defaultMonster(monsters, current, pin);
+			}
+			boolean bar = now0 != null && (shown == null || !shown.npc.equals(now0.npc));
+			if (bar)
+			{
+				add(nowBar(now0));
+				add(space(6));
+			}
+			if (shown != null)
+			{
+				buildCard(shown, now0 != null && now0.npc.equals(shown.npc), pin, now, !bar);
+			}
 		}
 		revalidate();
 		repaint();
@@ -645,15 +606,18 @@ final class DropLuckPanel extends JPanel
 		}
 	}
 
-	private void buildList(List<Monster> monsters, @Nullable String[] pin, long now, boolean hasBack)
+	private void buildList(List<Monster> monsters, @Nullable String[] pin, long now, @Nullable Monster current)
 	{
+		listHead.removeAll();
+		if (current != null)
+		{
+			listHead.add(nowBar(current));
+			listHead.add(space(6));
+		}
 		/* The sidebar's own heading says "Drop luck" over the list, so this row names only the list, as the website's does. */
-		add(fill(bar(0, DARK_GRAY_COLOR, label("Your monsters", LIGHT_GRAY_COLOR),
-			null, hasBack ? null : link("Close", () -> open(null, null)))));
-		add(space(4));
-		add(search);
-		add(space(4));
-		JPanel sorts = new JPanel(new GridLayout(1, 3, 0, 0));
+		listHead.add(fill(bar(0, DARK_GRAY_COLOR, label("Your monsters", LIGHT_GRAY_COLOR),
+			null, current != null ? null : link("Close", () -> open(null, null)))));
+		sorts.removeAll();
 		sorts.setBackground(DARK_GRAY_COLOR);
 		for (Sort option : Sort.values())
 		{
@@ -666,9 +630,15 @@ final class DropLuckPanel extends JPanel
 			});
 			sorts.add(button);
 		}
-		add(fill(sorts));
-		add(space(6));
-		add(results);
+		/* Removing the field, even briefly, would interrupt typing whenever a kill updates the list. */
+		if (search.getParent() == null)
+		{
+			removeAll();
+			for (JComponent part : new JComponent[] {listHead, space(4), search, space(4), fill(sorts), space(6), results})
+			{
+				add(part);
+			}
+		}
 		fillResults(monsters, pin, now);
 	}
 
