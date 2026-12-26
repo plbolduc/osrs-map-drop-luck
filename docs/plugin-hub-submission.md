@@ -1,10 +1,10 @@
 # Plugin Hub submission
 
 **Submitted 10 December 2026** as [runelite/plugin-hub#22172](https://github.com/runelite/plugin-hub/pull/22172), at
-`33fc029`; the Hub's build passed. This plugin is Drop luck moved out of OSRS Map Companion, so the companion has
-room to grow under the size the Hub reviews automatically. It goes to the Hub first; the companion's
-release that stops keeping its own log follows only once this one is live, as
-[Companion bridge](companion-bridge.md#release-order) explains.
+`33fc029`; the Hub's build passed. It is OSRS Map Companion's Drop luck on its own, for a player who
+does not use the map. It was first meant to take the feature out of the companion, which was near the
+size the Hub reviews automatically. Since 20 December the companion keeps Drop luck too, so neither
+plugin waits for the other.
 
 ## Submit
 
@@ -35,15 +35,15 @@ own RuneLite config group, `mapdropluck`, under the RuneScape profile, and draws
 one `InfoBox` while a monster with rated drops is being killed. It takes no game action and sends
 nothing over the network.
 
-Two things touch OSRS Map Companion, by the same author:
+Three things touch OSRS Map Companion, by the same author:
 
 - `CompanionHistory` reads the companion's config group, `mapcompanion`, once per character, to copy
   the kill log that plugin kept before this one existed. It never writes there.
-- `CompanionBridge` posts `PluginMessage`s in namespace `mapdropluck` and listens in `mapcompanion`,
-  inside the client: after the companion says `hello`, the totals as JSON on a change and every ten
-  ticks. The companion sends them to its map under its own sharing settings and Hub warning.
-  `DropLuckPlugin` also asks `PluginManager` whether the companion is enabled, so a drop is not
-  announced twice while an older companion prints its own line.
+- `CompanionBridge` posts one `PluginMessage` at start-up, `ready` in namespace `mapdropluck`, and
+  listens in `mapcompanion`. It would hand the totals to a companion that answers `hello`; no released
+  one does. See [Companion bridge](companion-bridge.md).
+- `DropLuckPlugin` asks `PluginManager` whether the companion is enabled and reads two of its settings,
+  so a player running both gets one chat line and one box.
 
 Saved state is written at most every thirty seconds, and on logout, character change, `shutDown` and
 `ClientShutdown`. Game state is read on the client thread and Swing is touched on the EDT. No

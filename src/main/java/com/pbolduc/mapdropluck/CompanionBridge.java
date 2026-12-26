@@ -35,20 +35,18 @@ import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.events.PluginMessage;
 
 /**
- * Hands the kill log's totals to OSRS Map Companion, inside the client, so osrs-map.com can show
- * them.
+ * Can hand the kill log's totals to OSRS Map Companion, inside the client. No released companion takes
+ * them: it keeps a log of its own, and shares that one on osrs-map.com.
  *
- * <p>This plugin sends nothing over the network. Drop luck began inside the companion, and the map
- * shows a player's luck to their group from what the companion sends; with the log moved here, the
- * companion has nothing to send unless something hands it the totals. RuneLite's
- * {@link PluginMessage} is that hand-off: an event on the client's own event bus, which only other
- * plugins in the same client can hear. The companion then applies its own sharing settings, as it
- * always did, and is the only one of the two that talks to a server.
+ * <p>This plugin sends nothing over the network. The bridge is for a companion that keeps no log, and
+ * so has nothing to send unless something hands it the totals. RuneLite's {@link PluginMessage} is
+ * that hand-off: an event on the client's own event bus, which only other plugins in the same client
+ * can hear. The companion would apply its own sharing settings, and is the only one of the two that
+ * talks to a server.
  *
- * <p>Nothing is built until the companion says it is listening ({@link #HELLO}), so a player without
- * it pays nothing. This plugin says {@link #READY} when it starts, and a companion already running
- * answers with its hello; one that starts later says hello on its own. A companion old enough to
- * keep its own log never says hello, and is left alone.
+ * <p>Nothing is built until a companion says it is listening ({@link #HELLO}), so every player pays
+ * nothing for it today. This plugin says {@link #READY} when it starts, and a companion already
+ * running would answer with its hello; one that starts later would say hello on its own.
  *
  * <p>The message carries the totals twice, with pet rows and without, as JSON in the companion's wire
  * shape ({@link DropLuckWire}). Which one goes out is the companion's sharing choice, not this

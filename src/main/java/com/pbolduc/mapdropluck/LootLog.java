@@ -48,10 +48,8 @@ import static java.util.Collections.emptySet;
  * Kill counts and notable drops, kept on this machine.
  *
  * <p>The log lives in the player's RuneScape character/save profile and never leaves this machine
- * from here. A player who also runs OSRS Map Companion, and shares loot there, sees it on
- * osrs-map.com too: {@link CompanionBridge} hands the companion the totals inside the client, and
- * the companion decides whether they go anywhere. Its first copy came from the companion, which kept
- * this log before this plugin existed; see {@link CompanionHistory}.
+ * from here. OSRS Map Companion keeps one too, in the same format. A character that has a log there
+ * and none here starts from a copy of it; see {@link CompanionHistory}.
  *
  * <h2>Which event, and why it matters</h2>
  *
