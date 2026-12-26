@@ -101,7 +101,7 @@ public class RewardReadersTest
 	{
 		rewards.counter(RewardReaders.TEMPOROSS, 120, 10);
 		rewards.counter(RewardReaders.TEMPOROSS, 115, 11);
-		rewards.searched(RewardReaders.TEMPOROSS, items(COINS, HARPOONFISH), 11);
+		rewards.searched(RewardReaders.TEMPOROSS, items(COINS, HARPOONFISH));
 		List<LootLog.Notable> drops = rewards.tick(11);
 		assertEquals(5, monster("Tempoross").kills);
 		assertEquals("search", monster("Tempoross").unit);
@@ -109,7 +109,7 @@ public class RewardReadersTest
 		assertEquals("Big harpoonfish after 5 recorded searches", DropLuckView.chatLine(drops.get(0)).split(" — ")[0]);
 		/* One search more, the counter one lower. */
 		rewards.counter(RewardReaders.TEMPOROSS, 114, 20);
-		rewards.searched(RewardReaders.TEMPOROSS, items(COINS), 20);
+		rewards.searched(RewardReaders.TEMPOROSS, items(COINS));
 		rewards.tick(20);
 		assertEquals(6, monster("Tempoross").kills);
 	}
@@ -118,14 +118,14 @@ public class RewardReadersTest
 	@Test
 	public void aReceiptWithoutItsCountIsNotCounted()
 	{
-		rewards.searched(RewardReaders.WINTERTODT, items(COINS), 5);
+		rewards.searched(RewardReaders.WINTERTODT, items(COINS));
 		rewards.tick(5);
 		assertNull("seen, not counted", monster("Wintertodt"));
 		rewards.counter(RewardReaders.WINTERTODT, 30, 6);
 		rewards.counter(RewardReaders.WINTERTODT, 29, 7);
 		rewards.tick(7);
 		rewards.tick(7 + RewardReaders.STALE_TICKS + 1);
-		rewards.searched(RewardReaders.WINTERTODT, items(COINS), 20);
+		rewards.searched(RewardReaders.WINTERTODT, items(COINS));
 		rewards.tick(20);
 		assertNull("the old fall is not this receipt's", monster("Wintertodt"));
 	}
@@ -213,6 +213,49 @@ public class RewardReadersTest
 		assertEquals("net, as the game's", Integer.valueOf(60_000), RewardReaders.amascutTeam(3, 20_000, new int[] {60_000, 20_000}));
 		assertEquals("gross, the start off each", Integer.valueOf(60_000), RewardReaders.amascutTeam(3, 20_000, new int[] {75_000, 25_000}));
 		assertNull("another raid's", RewardReaders.amascutTeam(3, 20_000, new int[] {60_000, 18_000}));
+	}
+
+	/** A drop in the counter expires before a receipt on the first tick outside the window. */
+	@Test
+	public void aLateReceiptCannotConsumeExpiredSearches()
+	{
+		for (String pool : Arrays.asList(RewardReaders.TEMPOROSS, RewardReaders.WINTERTODT))
+		{
+			rewards.counter(pool, 20, 9);
+			rewards.counter(pool, 15, 10);
+			int last = 10 + RewardReaders.STALE_TICKS;
+			for (int tick = 10; tick <= last; tick++)
+			{
+				rewards.tick(tick);
+			}
+			rewards.searched(pool, items(COINS));
+			rewards.tick(last + 1);
+			assertNull(pool, monster(pool));
+			rewards.counter(pool, 14, 20);
+			rewards.searched(pool, items(COINS));
+			rewards.tick(20 + RewardReaders.STALE_TICKS);
+			assertEquals("last valid tick", 1, monster(pool).kills);
+		}
+	}
+
+	/** A later fall must not renew an older one's lifetime, even within a single batch. */
+	@Test
+	public void onlyTheUnexpiredFallsJoinAReceipt()
+	{
+		String pool = RewardReaders.WINTERTODT;
+		rewards.counter(pool, 30, 9);
+		rewards.counter(pool, 25, 10);
+		rewards.counter(pool, 24, 11);
+		rewards.counter(pool, 22, 11);
+		rewards.searched(pool, items(COINS));
+		rewards.tick(11 + RewardReaders.STALE_TICKS);
+		assertTrue("the recent decreases still count", monster(pool) != null);
+		assertEquals(3, monster(pool).kills);
+		rewards.counter(pool, 21, 20);
+		rewards.counter(pool, 16, 21 + RewardReaders.STALE_TICKS);
+		rewards.searched(pool, items(COINS));
+		rewards.tick(21 + RewardReaders.STALE_TICKS);
+		assertEquals(8, monster(pool).kills);
 	}
 
 	/** A pre-alias log can count kills without knowing any of the rated rewards. */

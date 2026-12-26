@@ -239,7 +239,6 @@ public class DropLuckPlugin extends Plugin
 		{
 			return;
 		}
-		int tick = client.getTickCount();
 		switch (name)
 		{
 			case "Barrows":
@@ -249,10 +248,10 @@ public class DropLuckPlugin extends Plugin
 					"Barrows".equals(name) && IntStream.of(BARROWS).allMatch(v -> client.getVarbitValue(v) > 0)));
 				break;
 			case RewardReaders.TEMPOROSS_RECEIPT:
-				rewards.searched(RewardReaders.TEMPOROSS, event.getItems(), tick);
+				rewards.searched(RewardReaders.TEMPOROSS, event.getItems());
 				break;
 			case RewardReaders.WINTERTODT_RECEIPT:
-				rewards.searched(RewardReaders.WINTERTODT, event.getItems(), tick);
+				rewards.searched(RewardReaders.WINTERTODT, event.getItems());
 				break;
 			case RaidOdds.XERIC:
 				announce(rewards.xericChest(event.getItems()));

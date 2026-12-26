@@ -36,6 +36,7 @@ import net.runelite.api.HitsplatID;
 import net.runelite.api.NPC;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.HitsplatApplied;
+import net.runelite.api.events.VarbitChanged;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.client.eventbus.EventBus;
@@ -88,15 +89,15 @@ public class DropLuckWiringTest
 		set("client", game.client());
 		set("config", config);
 		set("lootLog", log);
+		set("catalog", new CollectionItemCatalog(game.client()));
 		set("rewards", new RewardReaders(log));
+		set("history", new CompanionHistory(store, new TestStore()));
 		set("bridge", new CompanionBridge(bus, log, new Gson()));
 	}
 
 	@Test
-	public void aQuietRewardReaderDoesNotRebuildTheLogEveryTick() throws ReflectiveOperationException
+	public void aQuietRewardReaderDoesNotRebuildTheLogEveryTick()
 	{
-		set("catalog", new CollectionItemCatalog(game.client()));
-		set("history", new CompanionHistory(store, new TestStore()));
 		bus.register(this);
 		plugin.onPluginMessage(new PluginMessage(CompanionBridge.COMPANION, CompanionBridge.HELLO));
 		log.record(new ServerNpcLoot(game.npc("Abyssal demon"), Collections.singletonList(new ItemStack(BONES, 1))), null);
@@ -310,6 +311,36 @@ public class DropLuckWiringTest
 			boolean fromTheGame = type == ChatMessageType.GAMEMESSAGE || type == ChatMessageType.SPAM;
 			assertEquals(type.name(), fromTheGame ? 1 : 0, raids() - before);
 		}
+	}
+
+	private void counter(int id, int value)
+	{
+		VarbitChanged event = new VarbitChanged();
+		event.setVarbitId(id);
+		event.setValue(value);
+		plugin.onVarbitChanged(event);
+	}
+
+	private void tick()
+	{
+		game.tick();
+		plugin.onGameTick(null);
+	}
+
+	/** Tempoross's counter falls before its receipt here and Wintertodt's after: either order is one tick's. */
+	@Test
+	public void receiptsCountSearchesInEitherEventOrder()
+	{
+		counter(VarbitID.TEMPOROSS_REWARDPERMITS, 8);
+		counter(VarbitID.WINT_REWARD_POOL, 9);
+		counter(VarbitID.TEMPOROSS_REWARDPERMITS, 3);
+		reward(RewardReaders.TEMPOROSS_RECEIPT, null);
+		reward(RewardReaders.WINTERTODT_RECEIPT, null);
+		counter(VarbitID.WINT_REWARD_POOL, 7);
+		tick();
+		tick();
+		assertEquals(5, DropLuckView.find(log.monsters(), RewardReaders.TEMPOROSS).kills);
+		assertEquals(2, DropLuckView.find(log.monsters(), RewardReaders.WINTERTODT).kills);
 	}
 
 	private int raids()
