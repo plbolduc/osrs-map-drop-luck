@@ -76,6 +76,10 @@ reset cannot be undone. Switching characters or logging out cancels an open conf
 Failed saves stay in memory under the original character and are retried. Keep the client
 open until the warning clears. An update still unsaved when the process exits can be lost.
 
+The log keeps up to 300 monsters for each character. When it is full, the monster killed
+longest ago makes room, starting with those that have no known odds and gave you nothing
+worth keeping. The pinned monster and the one you just killed always stay.
+
 ## Your history from the companion
 
 The first time this plugin reads a character, it copies the companion's kill log, pinned drop and
