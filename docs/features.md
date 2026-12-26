@@ -90,7 +90,9 @@ The first time this plugin reads a character, it copies the companion's kill log
 Kourend diary reading for that character, if the companion has them, into its own settings. It reads
 the companion's settings and never writes them. It looks once per character: a log you forget here
 stays forgotten, and kills the companion counts afterwards are not copied again. A chat line says
-once that the history came across.
+once that the history came across. Kills an older log kept under *Dusk* move to the Grotesque
+Guardians. Their drops are watched from your first kill after that, so no wait is claimed for
+kills whose drops were not counted.
 
 ## On osrs-map.com
 

@@ -51,6 +51,7 @@ public class RewardReadersTest
 	private static final int FANG = 90_103;
 	private static final int MAUL = 90_104;
 	private static final int COINS = 995;
+	private static final String GUARDIANS = "Grotesque Guardians";
 
 	private final TestGame game = new TestGame();
 	private final TestStore store = new TestStore();
@@ -212,6 +213,98 @@ public class RewardReadersTest
 		assertEquals("net, as the game's", Integer.valueOf(60_000), RewardReaders.amascutTeam(3, 20_000, new int[] {60_000, 20_000}));
 		assertEquals("gross, the start off each", Integer.valueOf(60_000), RewardReaders.amascutTeam(3, 20_000, new int[] {75_000, 25_000}));
 		assertNull("another raid's", RewardReaders.amascutTeam(3, 20_000, new int[] {60_000, 18_000}));
+	}
+
+	/** A pre-alias log can count kills without knowing any of the rated rewards. */
+	@Test
+	public void duskKillsBecomeGuardiansWithoutBackdatingTheOdds()
+	{
+		store.set(LootLog.STORE_KEY, "{\"Dusk\":{\"kills\":2,\"lastKillMs\":1234}}");
+		store.set(LootLog.PIN_KEY, "Dusk\nGranite maul");
+		log.onTick(1, 0, 0);
+		assertNull(monster("Dusk"));
+		assertEquals(2, monster(GUARDIANS).kills);
+		assertEquals(1234, monster(GUARDIANS).lastKillMs);
+		assertEquals(0, drop(GUARDIANS, "Granite maul").watched);
+		assertEquals(GUARDIANS, log.pin()[0]);
+		log.record(new ServerNpcLoot(game.npc("Dusk"), items(MAUL)), null);
+		assertEquals(3, monster(GUARDIANS).kills);
+		assertEquals(1, drop(GUARDIANS, "Granite maul").watched);
+		assertEquals(1, drop(GUARDIANS, "Granite maul").obtained);
+		assertEquals(1, drop(GUARDIANS, "Noon").sinceLast);
+		assertEquals(1, log.snapshot(true).npcs.size());
+		log.flush();
+		assertFalse(store.get(LootLog.STORE_KEY).contains("\"Dusk\""));
+	}
+
+	/** A legacy pin must use the canonical table's pet-sharing choice, even before the next kill. */
+	@Test
+	public void aDuskPinRespectsGuardianPetPrivacy()
+	{
+		store.set(LootLog.STORE_KEY, "{\"Dusk\":{\"kills\":2}}");
+		store.set(LootLog.PIN_KEY, "Dusk\nNoon");
+		log.onTick(1, 0, 0);
+		assertNull(log.snapshot(false).pinned);
+		assertEquals(GUARDIANS, log.snapshot(true).pinned.npc);
+		assertEquals("Noon", log.snapshot(true).pinned.item);
+	}
+
+	/** An old collection sighting cannot price every pre-upgrade kill as watched. */
+	@Test
+	public void anUnratedDuskSightingCannotBackfillTheDropTable()
+	{
+		store.set(LootLog.STORE_KEY, "{\"Dusk\":{\"kills\":40,\"collection\":[\"Granite maul\"],"
+			+ "\"obtained\":{\"Granite maul\":1},\"killsAtLast\":{\"Granite maul\":30},"
+			+ "\"trackedSince\":{\"Granite maul\":11}}}");
+		int tick = game.client().getTickCount();
+		log.onTick(tick - 1, 1, 10);
+		log.onTick(tick, 1, 9);
+		log.record(new ServerNpcLoot(game.npc("Dusk"), items(COINS)), null);
+		assertEquals(41, monster(GUARDIANS).kills);
+		assertEquals(1, drop(GUARDIANS, "Granite maul").watched);
+		assertEquals(1, drop(GUARDIANS, "Granite maul").sinceLast);
+		assertEquals(0, drop(GUARDIANS, "Granite maul").obtained);
+		assertEquals(Integer.valueOf(9), log.taskRemaining(GUARDIANS));
+	}
+
+	/** A v4 player can already have both keys, including a rated drop and older collection rows. */
+	@Test
+	public void alreadySplitLogsKeepRatedWindowsAndCollectionDropsInEitherOrder()
+	{
+		String old = "\"Dusk\":{\"kills\":2,\"lastKillMs\":100,\"collectionSince\":0,"
+			+ "\"collection\":[\"Token\"],\"obtained\":{\"Token\":1},\"killsAtLast\":{\"Token\":2},"
+			+ "\"trackedSince\":{\"Token\":0},\"itemIds\":{\"Token\":123}}";
+		String rated = "\"Grotesque Guardians\":{\"kills\":4,\"lastKillMs\":200,"
+			+ "\"trackedSince\":{\"Granite maul\":1},\"obtained\":{\"Granite maul\":1},"
+			+ "\"killsAtLast\":{\"Granite maul\":3}}";
+		for (String rows : Arrays.asList(old + "," + rated, rated + "," + old))
+		{
+			store.set(LootLog.STORE_KEY, "{" + rows + "}");
+			for (int load = 0; load < 2; load++)
+			{
+				var restored = new LootLog(game.client(), store, new Gson(), LootLog.NotableItems.NONE);
+				restored.onTick(1, 0, 0);
+				var history = restored.monsters();
+				assertEquals(1, history.size());
+				var boss = history.get(0);
+				assertEquals(GUARDIANS, boss.npc);
+				assertEquals(6, boss.kills);
+				assertEquals(200, boss.lastKillMs);
+				var maul = boss.drops.stream().filter(d -> d.item.equals("Granite maul")).findFirst().orElseThrow();
+				assertEquals(1, maul.obtained);
+				assertEquals(3, maul.watched);
+				assertEquals(1, maul.sinceLast);
+				var token = boss.drops.stream().filter(d -> d.item.equals("Token")).findFirst().orElseThrow();
+				assertEquals(1, token.obtained);
+				assertEquals(123, token.itemId);
+				var sent = restored.snapshot(true).npcs.get(0);
+				assertEquals(6, sent.kills);
+				var row = sent.drops.stream().filter(d -> d.item.equals("Granite maul")).findFirst().orElseThrow();
+				assertEquals(3, row.trackedSinceKill.intValue());
+				assertEquals(5, row.killsAtLast.intValue());
+				restored.flush();
+			}
+		}
 	}
 
 	/** The Grotesque Guardians' loot arrives as Dusk's, and is counted as theirs. */
