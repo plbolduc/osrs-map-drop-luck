@@ -85,7 +85,6 @@ final class DropLuckPanel extends JPanel
 	private static final Color LUCKY = new Color(0x4ade80);
 	static final Color DRY = new Color(0xf59e0b);
 	static final Color VERY_DRY = new Color(0xf87171);
-	private static final Color NORMAL = new Color(0xa1a1aa);
 	private static final Color TRACK_MIDDLE = new Color(0x71717a);
 
 	/**
@@ -503,7 +502,7 @@ final class DropLuckPanel extends JPanel
 		Luck luck = DropLuckView.rowLuck(monster, drop);
 		if (luck.word != null)
 		{
-			count.add(chip(luck));
+			count.add(chip(luck, luck.word));
 		}
 		/*
 		 * The words take what the picture, the count and the row's edges leave, as fact() does. A markup
@@ -697,7 +696,7 @@ final class DropLuckPanel extends JPanel
 				if (drop.item.equalsIgnoreCase(pin[1]))
 				{
 					results.add(section("Pinned"));
-					results.add(pinnedRow(pinnedMonster, drop));
+					results.add(pinnedRow(pinnedMonster, drop, pin));
 					results.add(space(4));
 				}
 			}
@@ -715,7 +714,8 @@ final class DropLuckPanel extends JPanel
 		}
 	}
 
-	private JComponent pinnedRow(Monster monster, Drop drop)
+	/** The pinned drop, chipped in the words of its monster's row, which a pin makes the same wait. */
+	private JComponent pinnedRow(Monster monster, Drop drop, String[] pin)
 	{
 		JPanel row = new JPanel(new BorderLayout(ROW_GAP, 0));
 		row.setBackground(ColorScheme.DARKER_GRAY_HOVER_COLOR);
@@ -724,14 +724,14 @@ final class DropLuckPanel extends JPanel
 		row.add(new Picture(drop.itemId, 26, true, -1), BorderLayout.WEST);
 		/* The words get what the 2px edge, the 4px insets, the picture and the chip leave, as a drop row's do. */
 		int textWidth = WIDTH - 10 - 28 - ROW_GAP;
+		/* A pin with no odds has no wait to judge, and leaves its monster standing on another drop. */
+		Luck dry = drop.oneIn == null ? Luck.NONE : DropLuckView.dryNow(DropLuckView.standing(monster, pin));
 		JPanel side = null;
-		if (drop.oneIn != null)
+		if (dry != Luck.NONE)
 		{
-			int shown = DropOdds.shown(DropOdds.within(drop.rate(), drop.sinceKills()));
-			Luck luck = shown >= DropOdds.VERY ? Luck.VERY_DRY : shown >= DropOdds.NOTABLE ? Luck.DRY : Luck.NORMAL;
 			/* In a column of its own, so the chip keeps its height rather than filling the row's. */
 			side = column(ColorScheme.DARKER_GRAY_HOVER_COLOR);
-			side.add(chip(luck));
+			side.add(chip(dry, DropLuckView.nowWord(dry)));
 			textWidth -= ROW_GAP + side.getPreferredSize().width;
 		}
 		JPanel words = column(ColorScheme.DARKER_GRAY_HOVER_COLOR);
@@ -770,8 +770,7 @@ final class DropLuckPanel extends JPanel
 		JLabel chip = null;
 		if (dry != Luck.NONE)
 		{
-			chip = chip(dry);
-			chip.setText(DropLuckView.nowWord(dry));
+			chip = chip(dry, DropLuckView.nowWord(dry));
 			chip.setToolTipText(DropLuckView.standingNote(standing, monster));
 		}
 		/*
@@ -959,14 +958,14 @@ final class DropLuckPanel extends JPanel
 		}
 	}
 
-	private static JLabel chip(Luck luck)
+	/** An unusual count's word or a long wait's, black on the colour of its luck. */
+	private static JLabel chip(Luck luck, String word)
 	{
-		JLabel chip = new JLabel(luck.word == null ? "" : luck.word);
+		JLabel chip = new JLabel(word);
 		chip.setOpaque(true);
 		small(chip);
 		chip.setBorder(new EmptyBorder(0, 4, 0, 4));
-		Color background = luck.lucky() ? LUCKY : luck == Luck.VERY_DRY ? VERY_DRY : luck.dry() ? DRY : NORMAL;
-		chip.setBackground(background);
+		chip.setBackground(luck.lucky() ? LUCKY : luck == Luck.VERY_DRY ? VERY_DRY : DRY);
 		chip.setForeground(new Color(0x18181b));
 		/* Against a column's right edge where it sits in one; a flow of pictures ignores it. */
 		chip.setAlignmentX(Component.RIGHT_ALIGNMENT);
