@@ -245,16 +245,16 @@ final class DropLuckView
 	 * line already says "Killing now" or "Last killed", and the sidebar heads the section "Drop
 	 * luck", so saying that again here printed the section's name twice, one line apart.
 	 */
-	static String eyebrow(boolean opened, boolean isNow, boolean pinnedHere)
+	static String eyebrow(Monster monster, boolean opened, boolean isNow, boolean pinnedHere)
 	{
 		if (opened || isNow)
 		{
 			return "";
 		}
-		return pinnedHere ? "Your pinned drop" : "Last monster killed";
+		return pinnedHere ? "Your pinned drop" : "kill".equals(monster.unit) ? "Last monster killed" : "Last activity";
 	}
 
-	/** "Slayer task · 143 left · 1,024 recorded kills", or the last kill's age. */
+	/** "Slayer task · 143 left · 1,024 recorded kills", or the last kill's age; a chest or a raid has only an age. */
 	static String context(Monster monster, boolean isNow, @Nullable Integer taskLeft, long now)
 	{
 		String kills = count(monster.kills) + (monster.solo ? " solo " : " recorded ") + (monster.kills == 1 ? monster.unit : plural(monster.unit))
@@ -263,7 +263,7 @@ final class DropLuckView
 		{
 			return "Slayer task · " + count(taskLeft) + " left · " + kills;
 		}
-		if (isNow)
+		if (isNow && "kill".equals(monster.unit))
 		{
 			return "Killing now · " + kills;
 		}

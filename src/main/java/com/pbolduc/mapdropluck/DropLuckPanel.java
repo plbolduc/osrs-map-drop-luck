@@ -142,6 +142,8 @@ final class DropLuckPanel extends JPanel
 	/** A monster's icon is the game's boss icon, 25px; its name sits this much right of the icon's edge. */
 	static final int MONSTER_ICON = 25;
 	private static final int MONSTER_GAP = 5;
+	/** What the icon takes from the name's width: one pixel more, which the label's own rounding can ask for. */
+	private static final int ICON_SPACE = MONSTER_ICON + MONSTER_GAP + 1;
 
 	/**
 	 * A monster's name, with its icon to the left where it has one. The icon's room is held from the
@@ -150,7 +152,7 @@ final class DropLuckPanel extends JPanel
 	private JLabel monsterName(String npc, int width, boolean large)
 	{
 		boolean icon = pictures != null && pictures.hasMonster(npc);
-		JLabel name = wrapped(npc, width - (icon ? MONSTER_ICON + MONSTER_GAP : 0), Color.WHITE);
+		JLabel name = wrapped(npc, width - (icon ? ICON_SPACE : 0), Color.WHITE);
 		if (large)
 		{
 			regular(name);
@@ -322,9 +324,9 @@ final class DropLuckPanel extends JPanel
 		 * without an ellipsis, and "Duke Sucellus (awakened)" would lose the word that tells its log apart.
 		 */
 		int width = WIDTH - 14 - ROW_GAP - back.getPreferredSize().width;
-		JPanel bar = bar(ROW_GAP, new Color(0x3a2e1a), null, label("<html><body width='" + width
-			+ "'>Now killing <font color='#ffffff'>" + escape(monster.npc) + "</font></body></html>",
-			LIGHT_GRAY_COLOR), back);
+		JPanel bar = bar(ROW_GAP, new Color(0x3a2e1a), null, label("<html><body width='" + width + "'>"
+			+ ("kill".equals(monster.unit) ? "Now killing " : "Latest ") + "<font color='#ffffff'>" + escape(monster.npc)
+			+ "</font></body></html>", LIGHT_GRAY_COLOR), back);
 		bar.setBorder(new CompoundBorder(
 			BorderFactory.createLineBorder(new Color(0x7a5410)), new EmptyBorder(3, 6, 3, 6)));
 		clickable(bar, () -> open(null, null));
@@ -334,7 +336,7 @@ final class DropLuckPanel extends JPanel
 	private void buildCard(Monster monster, boolean isNow, @Nullable String[] pin, long now, boolean first)
 	{
 		boolean pinnedHere = pin != null && monster.npc.equalsIgnoreCase(pin[0]);
-		String eyebrow = DropLuckView.eyebrow(opened != null, isNow, pinnedHere);
+		String eyebrow = DropLuckView.eyebrow(monster, opened != null, isNow, pinnedHere);
 		/* Only as the first row: under the Now killing bar it would name the section halfway down it. */
 		namesItself = first && eyebrow.isEmpty();
 		JLabel left = label(namesItself ? HEADING : eyebrow, LIGHT_GRAY_COLOR);
@@ -727,12 +729,23 @@ final class DropLuckPanel extends JPanel
 		/*
 		 * The name wraps in what the kills and their age leave, inside the row's 2px insets: cut with an
 		 * ellipsis beside "12,345 kills · 3 days ago", it read "Phosani's Nightm…", and nothing on the row
-		 * gave the rest. The meta keeps to the name's first line.
+		 * gave the rest. The meta keeps to the name's first line. A word wider than what is left cannot
+		 * wrap and was cut, "Barrows" beside "1,234 chests · 4 months ago", so then the name has its own line.
 		 */
 		JLabel meta = label(DropLuckView.listMeta(monster, now), LIGHT_GRAY_COLOR);
-		meta.setVerticalAlignment(SwingConstants.TOP);
-		row.add(fill(bar(4, DARK_GRAY_COLOR, null,
-			monsterName(monster.npc, WIDTH - 4 - 4 - meta.getPreferredSize().width, false), meta)));
+		int available = WIDTH - 4 - 4 - meta.getPreferredSize().width;
+		JLabel name = monsterName(monster.npc, available, false);
+		if (name.getPreferredSize().width > available)
+		{
+			setWrapped(name, monster.npc, WIDTH - 4 - (name.getIcon() == null ? 0 : ICON_SPACE));
+			row.add(left(name));
+			row.add(left(meta));
+		}
+		else
+		{
+			meta.setVerticalAlignment(SwingConstants.TOP);
+			row.add(fill(bar(4, DARK_GRAY_COLOR, null, name, meta)));
+		}
 		JPanel icons = new JPanel(new FlowLayout(FlowLayout.LEFT, 3, 3));
 		icons.setBackground(DARK_GRAY_COLOR);
 		Standing standing = DropLuckView.standing(monster, pin);
