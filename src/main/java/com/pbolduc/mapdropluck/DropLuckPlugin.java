@@ -293,6 +293,10 @@ public class DropLuckPlugin extends Plugin
 	 * Chat is read, never sent: the pickpocket line, the MVP line, the pet lines, and the Chambers'
 	 * end and completion count. The raid's end is a clan notification, as RuneLite's raids plugin
 	 * reads it; the points are the ones it reads there too.
+	 *
+	 * <p>That completion count is a kill count, which the game's Filter out boss kill-count with
+	 * spam-filter can send as SPAM. RuneLite's own kill count reader takes both types, and only the
+	 * game sends either.
 	 */
 	@Subscribe
 	public void onChatMessage(ChatMessage event)
@@ -316,23 +320,24 @@ public class DropLuckPlugin extends Plugin
 		{
 			pickpocketTick = client.getTickCount();
 		}
-		if (type != ChatMessageType.GAMEMESSAGE)
-		{
-			return;
-		}
 		/* Read without its tags, so a colour or a non-breaking space cannot hide a known line. */
 		String message = CollectionItemCatalog.clean(event.getMessage());
 		if (message == null)
 		{
 			return;
 		}
-		if (message.contains("You were the MVP for this fight"))
-		{
-			lootLog.onMvpMessage(client.getTickCount());
-		}
 		if (message.startsWith("Your completed Chambers of Xeric"))
 		{
 			rewards.xericMode(message.startsWith("Your completed Chambers of Xeric Challenge Mode count is"));
+		}
+		/* No setting filters the lines below. */
+		if (type == ChatMessageType.SPAM)
+		{
+			return;
+		}
+		if (message.contains("You were the MVP for this fight"))
+		{
+			lootLog.onMvpMessage(client.getTickCount());
 		}
 		if (PET_MESSAGES.contains(message))
 		{
