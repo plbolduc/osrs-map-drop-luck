@@ -18,7 +18,8 @@ players would have wears a chip, from **Very lucky** to **Very dry**; a usual co
 **All monsters** opens your recorded history: each monster with pictures of its drops and how many of
 each you have had. For a raid these are its rewards, without its Any unique.
 The footer counts a single activity in its own units, such as chests. Mixed activities count
-as attempts. **Back** on the current monster returns to it. Without one, use **Close**.
+as attempts, and a Royal Titans fight is one, though it shows under the titan and under *Royal
+Titans*. **Back** on the current monster returns to it. Without one, use **Close**.
 
 A **Dry now** chip is about the drop outlined in its colour, and a monster with several drops
 needs a longer wait to earn one. Any unique is judged on its own wait as well, so a monster the card

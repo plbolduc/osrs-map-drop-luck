@@ -1869,8 +1869,7 @@ public class LootLog
 				shared = Math.max(shared, (int) tally.weighted.getOrDefault(rate.item, new double[2])[0]);
 			}
 			out.add(new Monster(entry.getKey(), tally.kills, tally.lastKillMs, drops, anyRow(watched, "kills", "solo") && !shares,
-				unit(watched), shared,
-				wholeOf.get(key(entry.getKey()))));
+				unit(watched), Math.min(shared, tally.kills), wholeOf.get(key(entry.getKey()))));
 		}
 		return out;
 	}
@@ -2045,38 +2044,59 @@ public class LootLog
 		return pin == null ? null : pin[0];
 	}
 
-	/** A one-line summary for the sidebar, or null when nothing is tracked yet. */
+	/**
+	 * A solo titan kill also appears in the fight's pet row. Page-only fights are in that row alone,
+	 * and shared kills are in the titan's alone. Subtract just the overlap, bounded by the rows still
+	 * present when an old monster has left the log.
+	 */
+	static long attempts(List<Monster> monsters)
+	{
+		Map<String, Integer> solo = new HashMap<>();
+		for (Monster monster : monsters)
+		{
+			if (monster.whole != null)
+			{
+				solo.merge(monster.whole, monster.kills - monster.shared, Integer::sum);
+			}
+		}
+		long total = 0;
+		for (Monster monster : monsters)
+		{
+			total += Math.max(0, monster.kills - solo.getOrDefault(monster.npc, 0));
+		}
+		return total;
+	}
+
+	/**
+	 * Whether a character is on a world whose kills are not counted.
+	 *
+	 * <p>The character question comes before the world question, because the world type is empty at the
+	 * login screen as well as on a special world. Asking the other way round told a logged-out player
+	 * that dryness was paused on this world, the wrong reason, and stood up a Forget button whose
+	 * scoped delete had no scope to address and so quietly did nothing.
+	 */
+	synchronized boolean paused()
+	{
+		ensureLoaded();
+		return loadedScope != null && !ordinary;
+	}
+
+	/** A one-line summary of the log, or null when nothing is tracked yet. */
 	@Nullable
 	public synchronized String summary()
 	{
-		ensureLoaded();
-		/**
-		 * The character question comes before the world question, because the world type is empty at
-		 * the login screen as well as on a special world. Asking the other way round told a
-		 * logged-out player that dryness was paused on this world — the wrong reason — and, because
-		 * that string is not null, stood up a Forget button whose scoped delete had no scope to
-		 * address and so quietly did nothing.
-		 */
-		if (loadedScope == null)
-		{
-			return null;
-		}
-		if (!ordinary)
+		if (paused())
 		{
 			return PAUSED;
 		}
-		int monsters = tallies.size();
-		if (monsters == 0)
+		List<Monster> rows = monsters();
+		if (rows.isEmpty())
 		{
 			return null;
 		}
-		long kills = 0;
-		for (Tally tally : tallies.values())
-		{
-			kills += tally.kills;
-		}
+		long kills = attempts(rows);
 		return kills + (kills == 1 ? " observed loot kill" : " observed loot kills")
-			   + " across " + monsters + (monsters == 1 ? " monster" : " monsters");
+			+ " across " + rows.size() + (rows.size() == 1 ? " monster" : " monsters");
 	}
 
 	/**
