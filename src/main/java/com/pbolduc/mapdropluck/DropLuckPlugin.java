@@ -148,7 +148,7 @@ public class DropLuckPlugin extends Plugin
 	private int pickpocketTick = -1;
 	/** Whether a character is logged in, for the sidebar on Swing's thread. */
 	private volatile boolean loggedIn;
-	/** Whether this session has said how team Tombs raids are counted. Client thread. */
+	/** Whether this character's session has said how team Tombs raids are counted. Client thread. */
 	private boolean toldTeamTombs;
 	/** The tick the player last logged in on. Client thread. */
 	private int loginTick = Integer.MIN_VALUE / 2;
@@ -439,6 +439,8 @@ public class DropLuckPlugin extends Plugin
 		{
 			lootLog.reload();
 			rewards.reset();
+			toldTeamTombs = false;
+			showBox(null);
 			bridge.changed();
 		});
 	}
@@ -497,7 +499,7 @@ public class DropLuckPlugin extends Plugin
 	}
 
 	/** One line in the game chat, drawn by this client only: nothing is sent anywhere. */
-	private void say(String line)
+	void say(String line)
 	{
 		chatMessageManager.queue(QueuedMessage.builder()
 			.type(ChatMessageType.GAMEMESSAGE)
