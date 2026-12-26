@@ -536,7 +536,7 @@ final class DropLuckPanel extends JPanel
 		grid.setBackground(background);
 		for (Drop drop : monster.drops)
 		{
-			if (DropLuckView.adds(drop) && grid.getComponentCount() < 4)
+			if (grid.getComponentCount() < 4 && DropLuckView.uniquePicture(monster, drop))
 			{
 				grid.add(new Picture(drop.itemId, 16, true, -1));
 			}
@@ -781,14 +781,19 @@ final class DropLuckPanel extends JPanel
 		 * insets and the flow's two end gaps leave: five beside "Dry now", four beside "Very dry now".
 		 */
 		int room = chip == null ? 6 : Math.max(1, Math.min(6, (WIDTH - 10 - chip.getPreferredSize().width) / 27));
-		List<Drop> drawn = new ArrayList<>(monster.drops.subList(0, Math.min(room, monster.drops.size())));
+		/*
+		 * A raid's own Any unique is never one of them: its count is of every unique, and on one item's
+		 * picture its 15 reads as fifteen of that item. The raid's rewards are drawn, each with its own.
+		 */
+		List<Drop> drops = new ArrayList<>(monster.drops);
+		drops.removeIf(drop -> DropLuckView.ANY.equals(drop.item));
 		/* Any unique has no picture of its own, so its commonest piece is outlined for it, as on the map. */
 		Drop marked = dry == Luck.NONE ? null : DropLuckView.pictured(monster, standing.drop);
-		if (marked != null && !drawn.contains(marked))
+		if (drops.indexOf(marked) >= room)
 		{
-			drawn.set(drawn.size() - 1, marked);
+			drops.set(room - 1, marked);
 		}
-		for (Drop drop : drawn)
+		for (Drop drop : drops.subList(0, Math.min(room, drops.size())))
 		{
 			Picture tile = new Picture(drop.itemId, 22, drop.obtained > 0, drop.obtained);
 			tile.setToolTipText(drop.item + ": " + DropOdds.count(drop.obtained));
@@ -798,13 +803,15 @@ final class DropLuckPanel extends JPanel
 			}
 			icons.add(tile);
 		}
+		if (drops.isEmpty())
+		{
+			/* Any unique with no reward beside it to draw is said in words. */
+			icons.add(label(monster.drops.isEmpty() ? "No notable drops yet"
+				: DropLuckView.ANY + ": " + DropOdds.count(monster.drops.get(0).obtained), LIGHT_GRAY_COLOR));
+		}
 		if (chip != null)
 		{
 			icons.add(chip);
-		}
-		if (monster.drops.isEmpty())
-		{
-			icons.add(label("No notable drops yet", LIGHT_GRAY_COLOR));
 		}
 		row.add(fill(icons));
 		capped(row);

@@ -486,12 +486,18 @@ final class DropLuckView
 		return wait > pieces ? new Standing(any, wait) : worst == null ? null : new Standing(worst, pieces);
 	}
 
+	/** Raids have a separate weighted Any unique row. Picture its named rewards without adding up their odds again. */
+	static boolean uniquePicture(Monster monster, Drop drop)
+	{
+		return "raid".equals(monster.unit) ? drop.oneIn != null && !ANY.equals(drop.item) : adds(drop);
+	}
+
 	/** The drop whose picture stands for a row: itself, or for Any unique the commonest it adds up. */
 	static Drop pictured(Monster monster, Drop drop)
 	{
 		for (Drop piece : monster.drops)
 		{
-			if (ANY.equals(drop.item) && adds(piece))
+			if (ANY.equals(drop.item) && uniquePicture(monster, piece))
 			{
 				return piece;
 			}
