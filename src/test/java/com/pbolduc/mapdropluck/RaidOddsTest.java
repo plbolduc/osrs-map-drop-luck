@@ -103,6 +103,17 @@ public class RaidOddsTest
 		}
 	}
 
+	@Test
+	public void theFangStopsLosingWeightForFiftyLevelsAndLightbearerSlowsAt450()
+	{
+		assertArrayEquals(RaidOdds.amascutWeights(300), RaidOdds.amascutWeights(0));
+		assertArrayEquals(new int[] {10, 58, 59, 30, 20, 20, 20}, RaidOdds.amascutWeights(355));
+		assertArrayEquals(new int[] {10, 40, 41, 30, 20, 20, 20}, RaidOdds.amascutWeights(449));
+		assertArrayEquals(new int[] {10, 39, 40, 30, 20, 20, 20}, RaidOdds.amascutWeights(455));
+		assertArrayEquals(new int[] {10, 38, 39, 30, 20, 20, 20}, RaidOdds.amascutWeights(460));
+		assertArrayEquals(RaidOdds.amascutWeights(500), RaidOdds.amascutWeights(600));
+	}
+
 	/** "An additional 1/50 roll" for an item under its level: the fang under 50, the ward under 150. */
 	@Test
 	public void anItemUnderItsLevelTakesAFiftiethMore()

@@ -1235,6 +1235,25 @@ public class LootLogDropLuckTest
 		assertTrue(log.onPetMessage(game.client().getTickCount()).isEmpty());
 	}
 
+	@Test
+	public void aPrivatePetPinStaysLocalAndDoesNotReorderTheSharedList()
+	{
+		kill("Cerberus", COINS);
+		now += 60_000L;
+		kill("Gargoyle", COINS);
+		log.pin("Cerberus", "Hellpuppy");
+
+		DropLuckWire.Loot shared = log.snapshot(false);
+		assertNull(shared.pinned);
+		assertEquals("Gargoyle", shared.npcs.get(0).npc);
+		assertEquals("Hellpuppy", log.pin()[1]);
+		assertEquals("Hellpuppy", log.snapshot(true).pinned.item);
+		assertEquals("Cerberus", log.snapshot(true).npcs.get(0).npc);
+
+		log.pin("Abyssal demon", "Abyssal whip");
+		assertEquals("Abyssal whip", log.snapshot(false).pinned.item);
+	}
+
 	/** Outside an instance the canyon shaman is counted, warhammer and all. */
 	@Test
 	public void theCanyonShamanCountsItsWarhammer()
