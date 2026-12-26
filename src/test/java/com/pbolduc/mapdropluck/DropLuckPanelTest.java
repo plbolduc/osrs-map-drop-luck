@@ -518,6 +518,36 @@ public class DropLuckPanelTest
 		assertFits("the list");
 	}
 
+	/** A four-digit chest count and its age must leave room for the name beside the boss icon. */
+	@Test
+	public void anOldBarrowsLogFitsWithItsIcon() throws Exception
+	{
+		now -= 120L * 86_400_000;
+		for (int i = 0; i < 1_234; i++)
+		{
+			log.recordEvent("Barrows", Arrays.asList(new ItemStack(995, 1)), null, true);
+		}
+		DropLuckPanel.Pictures icons = new DropLuckPanel.Pictures()
+		{
+			@Override
+			public BufferedImage image(int itemId, Runnable loaded)
+			{
+				return null;
+			}
+
+			@Override
+			public boolean hasMonster(String npc)
+			{
+				return true;
+			}
+		};
+		var history = new DropLuckPanel(log, icons, store);
+		history.refresh();
+		assertTrue(SidebarWords.press(history, "All monsters ›"));
+		assertTrue(SidebarWords.words(history).contains("Barrows"));
+		assertFits("a four-month-old chest count", history);
+	}
+
 	/**
 	 * Pinned before it ever dropped, the drop has no last one: the row says so as the list chip's
 	 * tooltip does, where it said "1 kill since last".
@@ -715,6 +745,11 @@ public class DropLuckPanelTest
 	}
 
 	private void assertFits(String what) throws Exception
+	{
+		assertFits(what, panel);
+	}
+
+	private static void assertFits(String what, DropLuckPanel panel) throws Exception
 	{
 		SwingUtilities.invokeAndWait(() ->
 		{
