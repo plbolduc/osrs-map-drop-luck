@@ -261,6 +261,7 @@ class RewardReaders
 	/** A new character or a reload: nothing read for the last one prices anything for this one. */
 	void reset()
 	{
+		teamUncounted = false;
 		counters.clear();
 		spent.clear();
 		receipts.clear();

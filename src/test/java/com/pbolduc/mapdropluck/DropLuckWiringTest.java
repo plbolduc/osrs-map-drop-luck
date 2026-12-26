@@ -28,8 +28,11 @@ package com.pbolduc.mapdropluck;
 import com.google.gson.Gson;
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.Hitsplat;
 import net.runelite.api.HitsplatID;
@@ -39,10 +42,12 @@ import net.runelite.api.events.HitsplatApplied;
 import net.runelite.api.events.VarbitChanged;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.api.gameval.VarPlayerID;
+import net.runelite.client.callback.ClientThread;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.PluginMessage;
 import net.runelite.client.events.ClientShutdown;
+import net.runelite.client.events.RuneScapeProfileChanged;
 import net.runelite.client.events.ServerNpcLoot;
 import net.runelite.client.game.ItemStack;
 import net.runelite.client.plugins.loottracker.LootReceived;
@@ -66,7 +71,16 @@ public class DropLuckWiringTest
 	private final TestGame game = new TestGame();
 	private final TestStore store = new TestStore();
 	private final LootLog log = new LootLog(game.client(), store, new Gson(), LootLog.NotableItems.NONE);
-	private final DropLuckPlugin plugin = new DropLuckPlugin();
+	private final List<String> said = new ArrayList<>();
+	/* Keeps each chat line: a real one needs a chat manager, which a test has none of. */
+	private final DropLuckPlugin plugin = new DropLuckPlugin()
+	{
+		@Override
+		void say(String line)
+		{
+			said.add(line);
+		}
+	};
 	private final EventBus bus = new EventBus();
 	private int readings;
 
@@ -83,10 +97,17 @@ public class DropLuckWiringTest
 	{
 		game.login("Example", 444, 3222, 3218, 0);
 		game.nameItem(BONES, "Bones");
-		/* The chat line it would print needs a chat manager, which a test has none of. */
 		DropLuckConfig config = (DropLuckConfig) Proxy.newProxyInstance(DropLuckConfig.class.getClassLoader(),
 			new Class<?>[] {DropLuckConfig.class}, (proxy, method, args) -> false);
 		set("client", game.client());
+		set("clientThread", new ClientThread()
+		{
+			@Override
+			public void invoke(Runnable now)
+			{
+				now.run();
+			}
+		});
 		set("config", config);
 		set("lootLog", log);
 		set("catalog", new CollectionItemCatalog(game.client()));
@@ -341,6 +362,49 @@ public class DropLuckWiringTest
 		tick();
 		assertEquals(5, DropLuckView.find(log.monsters(), RewardReaders.TEMPOROSS).kills);
 		assertEquals(2, DropLuckView.find(log.monsters(), RewardReaders.WINTERTODT).kills);
+	}
+
+	@Test
+	public void changingCharactersDropsUnmatchedRewardReceipts()
+	{
+		counter(VarbitID.WINT_REWARD_POOL, 3);
+		reward(RewardReaders.WINTERTODT_RECEIPT, null);
+		plugin.onRuneScapeProfileChanged(new RuneScapeProfileChanged(null, "next"));
+		counter(VarbitID.WINT_REWARD_POOL, 1);
+		tick();
+		assertNull(DropLuckView.find(log.monsters(), RewardReaders.WINTERTODT));
+	}
+
+	/** A team raid that could not be priced says how to have it counted: once, and again to the next character. */
+	@Test
+	public void aTeamTombsRaidNotCountedSaysSoOnceToEachCharacter()
+	{
+		teamTombs();
+		teamTombs();
+		assertEquals(Arrays.asList(Words.of("luck.teamTombs")), said);
+		plugin.onRuneScapeProfileChanged(new RuneScapeProfileChanged(null, "next"));
+		teamTombs();
+		assertEquals(Arrays.asList(Words.of("luck.teamTombs"), Words.of("luck.teamTombs")), said);
+	}
+
+	private void teamTombs()
+	{
+		VarbitChanged points = new VarbitChanged();
+		points.setVarpId(VarPlayerID.TOA_PERSONAL_CONTRIBUTION);
+		points.setValue(20_000);
+		plugin.onVarbitChanged(points);
+		reward(RaidOdds.AMASCUT, new int[] {400, 3});
+	}
+
+	/** With the Tombs of Amascut plugin on, the same raid is priced from its message and the player's own score. */
+	@Test
+	public void tombsCombinesThePersonalScoreWithTheTeamMessage()
+	{
+		plugin.onPluginMessage(new PluginMessage("tombs-of-amascut", "raidCompletedPoints",
+			Map.of("totalPoints", 60_000, "personalPoints", 20_000)));
+		teamTombs();
+		assertEquals(1, drop(RaidOdds.AMASCUT, "Any unique").sharedWatched);
+		assertTrue(said.isEmpty());
 	}
 
 	private int raids()
