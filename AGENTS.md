@@ -1,8 +1,7 @@
 # Notes for coding agents
 
-Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before changing anything. Its section **Rules a
-change must keep** applies to every change here: what the Plugin Hub allows, which thread owns
-what, that nothing leaves the machine, and how to commit.
+Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before changing anything. Follow **Rules a change
+must keep** and [Commits and pull requests](CONTRIBUTING.md#commits-and-pull-requests).
 
 - **Done means** `./gradlew clean build -PruneLiteVersion=1.13.10` passes, and a test added for a
   fix fails when the fix is reverted.
@@ -15,13 +14,15 @@ what, that nothing leaves the machine, and how to commit.
 - **The plugin's game readers are unverified until seen in a live client.** A green build does not
   prove an id, a varbit or an event order; [`docs/live-checks.md`](docs/live-checks.md) lists
   what still needs checking in game.
-- **The history is public, so a pull request made here is clean before it is pushed.** Commits
-  follow CONTRIBUTING's *Commits*. Every commit is one change a reviewer can read in one sitting,
-  and builds and passes on its own. Fixups are folded into the commit they fix before the first
-  push. A pushed branch is not rewritten without the owner's say.
-- **What a pull request says is public, here and in runelite/plugin-hub, so it is short.** Its
-  title and description say what changed, in a line or a short list, plus only what a reviewer
-  needs besides. Test runs, live-check status and what was not tested stay out of it.
+- **Write for the reviewer.** Read the staged diff before writing a commit and the full branch
+  diff before drafting a PR. Use a concrete subject such as `Count each Royal Titans fight once`.
+  Read the review thread before replying and answer the specific question. Keep prompts, session
+  logs, private details and canned summaries out of public text. Preserve accurate attribution.
+- **Clean up before the first push.** Fold local fixups into the change they belong to. Leave
+  published history alone unless the owner explicitly authorizes a rewrite of that branch.
+- **When asked to merge here, use Squash and merge.** Use the reviewed PR title as the subject
+  and check the final message for copied commit lists and missing co-author credits. For a
+  Plugin Hub update, use the [submission guide](docs/plugin-hub-submission.md#submit).
 - **The README is the Plugin Hub page:** CONTRIBUTING's section of that name. When a change adds,
   removes or alters a player-facing feature, control or default, review the README and
   [`docs/features.md`](docs/features.md) in the same pull request.

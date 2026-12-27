@@ -8,8 +8,10 @@ plugin waits for the other.
 
 ## Submit
 
-1. Push the reviewed plugin commit to the public repository `plbolduc/osrs-map-drop-luck`. Confirm a
-   clean checkout and read its full SHA with `git rev-parse HEAD`.
+1. Identify the reviewed release commit on the public `plbolduc/osrs-map-drop-luck` master branch.
+   After a squash merge, use the resulting commit on `master`. The PR branch tip has a different
+   SHA. Check out the release commit in a clean worktree and read its full SHA with
+   `git rev-parse HEAD`. Preserve the commits used by existing releases and pending submissions.
 2. Fork [runelite/plugin-hub](https://github.com/runelite/plugin-hub) and create a branch.
 3. Add `plugins/osrs-map-drop-luck` (no extension):
 
