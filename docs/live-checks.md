@@ -20,6 +20,8 @@ against this plugin yet: the human performs every login and game action, with `.
 - [ ] On a world that does not count, such as a Leagues world, the sidebar says kills are not counted.
 - [ ] Log out with the sidebar open: it asks you to log in, and the forget button goes. Hop and load
       a new area: it does not flicker to that line.
+- [ ] In a window of RuneLite's own size, open a boss's card, then a table longer than ten rows and
+      press **Show all**: the page scrolls to its last line, and the scroll bar covers no words.
 - [ ] Fold the card, restart RuneLite: it opens folded.
 - [ ] Kill a monster with rated drops: the box appears with its count, and its tooltip reads as the
       card does. Stop for ten minutes, or kill something with no rated drops: it goes. Turn

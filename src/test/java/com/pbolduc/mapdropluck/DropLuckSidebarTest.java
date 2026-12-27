@@ -33,9 +33,15 @@ import java.util.Collections;
 import java.util.List;
 import javax.swing.JButton;
 import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JViewport;
+import javax.swing.SwingUtilities;
 import net.runelite.client.events.ServerNpcLoot;
 import net.runelite.client.game.ItemStack;
+import net.runelite.client.ui.PluginPanel;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
@@ -113,6 +119,46 @@ public class DropLuckSidebarTest
 		assertTrue(words(), words().contains("1 kill counted"));
 		assertFalse(words().contains(Words.of("luck.empty")));
 	}
+
+	/**
+	 * RuneLite puts a page in its sidebar as it is, and only the wrapper it builds for one scrolls. The
+	 * page had asked for no wrapper, so in a window of RuneLite's own height the last drops of a boss,
+	 * a table shown in full and the foot of the list were cut off with nothing to scroll them by.
+	 */
+	@Test
+	public void aPageTallerThanTheSidebarScrolls() throws Exception
+	{
+		for (int i = 0; i < 120; i++)
+		{
+			log.recordEvent("Barrows", Collections.singletonList(new ItemStack(995, 1)), null, true);
+		}
+		SwingUtilities.invokeAndWait(() ->
+		{
+			page.refresh();
+			JPanel wrapped = page.getWrappedPanel();
+			wrapped.setSize(PluginPanel.PANEL_WIDTH + PluginPanel.SCROLLBAR_WIDTH, 503);
+			layout(wrapped);
+			JViewport view = (JViewport) SwingUtilities.getAncestorOfClass(JViewport.class, page);
+			assertNotNull("nothing to scroll the page by", view);
+			assertTrue("taller than the window: " + page.getHeight(), page.getHeight() > view.getHeight());
+			assertEquals("as wide beside the scroll bar as without one", PluginPanel.PANEL_WIDTH, page.getWidth());
+			page.scrollRectToVisible(new java.awt.Rectangle(0, page.getHeight() - 1, 1, 1));
+			assertEquals("down to its foot", page.getHeight(), view.getViewRect().y + view.getHeight());
+		});
+	}
+
+	private static void layout(Container parent)
+	{
+		parent.doLayout();
+		for (Component child : parent.getComponents())
+		{
+			if (child instanceof Container)
+			{
+				layout((Container) child);
+			}
+		}
+	}
+
 	@Test
 	public void mixedActivitiesHaveACommonUnit()
 	{
