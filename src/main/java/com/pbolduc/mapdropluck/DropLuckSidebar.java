@@ -43,6 +43,9 @@ import static net.runelite.client.ui.ColorScheme.DARK_GRAY_COLOR;
  * a longer page. Here it is the page, so what the companion's page did around it is done here: the
  * heading, given up while the card's own first row says "Drop luck"; the line saying a world is not
  * counted; and the once-a-second redraw while the page is open.
+ *
+ * <p>RuneLite scrolls a page through the wrapper {@link PluginPanel} builds round it, so it is built
+ * with one: a card, a table shown in full and the list can each be taller than the window.
  */
 final class DropLuckSidebar extends PluginPanel
 {
@@ -77,7 +80,6 @@ final class DropLuckSidebar extends PluginPanel
 	DropLuckSidebar(LootLog log, @Nullable DropLuckPanel.Pictures pictures, DropLuckPanel.Fold fold,
 		BooleanSupplier loggedIn, BooleanSupplier confirmForget)
 	{
-		super(false);
 		this.log = log;
 		this.loggedIn = loggedIn;
 		this.card = new DropLuckPanel(log, pictures, fold);
