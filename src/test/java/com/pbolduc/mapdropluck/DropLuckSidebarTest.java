@@ -115,9 +115,25 @@ public class DropLuckSidebarTest
 		log.record(new ServerNpcLoot(game.npc("Abyssal demon"), Collections.singletonList(new ItemStack(995, 1))), null);
 		assertTrue(words(), words().contains("Abyssal demon"));
 		assertTrue(words().contains("Forget kill log"));
-		/* Mixed logs include activities such as chests. The footer uses the native unit when possible. */
-		assertTrue(words(), words().contains("1 kill counted"));
 		assertFalse(words().contains(Words.of("luck.empty")));
+	}
+
+	/**
+	 * "1 kill counted" at the foot of a card said "1 recorded kill" from the top of the same card again,
+	 * and under a Barrows card it counted monsters that were not on it. The foot had it on every view
+	 * until 26 December 2026; it is under All monsters alone. Mixed logs include activities such as
+	 * chests: the line uses the native unit when it can.
+	 */
+	@Test
+	public void theTotalIsUnderAllMonstersAlone()
+	{
+		log.record(new ServerNpcLoot(game.npc("Abyssal demon"), Collections.singletonList(new ItemStack(995, 1))), null);
+		assertFalse(words(), words().contains("counted"));
+		assertTrue(SidebarWords.press(page, "All monsters ›"));
+		assertTrue(words(), words().contains("1 kill counted | Forget kill log"));
+		assertTrue(SidebarWords.press(page, "Abyssal demon"));
+		assertFalse(words(), words().contains("counted"));
+		assertTrue(words(), words().contains("Forget kill log"));
 	}
 
 	/**
@@ -163,6 +179,8 @@ public class DropLuckSidebarTest
 	public void mixedActivitiesHaveACommonUnit()
 	{
 		log.recordEvent("Barrows", Collections.singletonList(new ItemStack(995, 1)), null, true);
+		page.refresh();
+		assertTrue(SidebarWords.press(page, "All monsters ›"));
 		assertTrue(words(), words().contains("1 chest counted"));
 		log.record(new ServerNpcLoot(game.npc("Abyssal demon"), Collections.singletonList(new ItemStack(995, 1))), null);
 		assertTrue(words(), words().contains("2 attempts across 2 sources"));

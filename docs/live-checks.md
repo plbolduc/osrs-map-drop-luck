@@ -22,6 +22,11 @@ against this plugin yet: the human performs every login and game action, with `.
       a new area: it does not flicker to that line.
 - [ ] In a window of RuneLite's own size, open a boss's card, then a table longer than ten rows and
       press **Show all**: the page scrolls to its last line, and the scroll bar covers no words.
+- [ ] Kill something with several drops: the verdict, *Had*, *Since last drop*, the strip and *Next 100
+      kills* are right under *Any unique*, or the first drop where the page lists no uniques, and the
+      other drops follow. Press one lower down: the answer opens under it and closes above. Scroll until
+      the open answer is off the top and press the first drop in view: that drop and its answer are both
+      in the sidebar afterwards. *N kills counted* is under **All monsters** and not under a card.
 - [ ] Fold the card, restart RuneLite: it opens folded.
 - [ ] Kill a monster with rated drops: the box appears with its count, and its tooltip reads as the
       card does. Stop for ten minutes, or kill something with no rated drops: it goes. Turn

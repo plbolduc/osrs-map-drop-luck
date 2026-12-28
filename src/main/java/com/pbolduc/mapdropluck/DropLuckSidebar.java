@@ -66,8 +66,6 @@ final class DropLuckSidebar extends PluginPanel
 	private final JLabel loggedOut = wrapped(Words.of("luck.loggedOut"), ColorScheme.LIGHT_GRAY_COLOR, TEXT_WIDTH);
 	private final BooleanSupplier loggedIn;
 	private final JButton forget = quietButton("Forget kill log");
-	/** Everything counted, in a few words: the card shows one monster, and this is the rest. */
-	private final JLabel counted = label(ColorScheme.LIGHT_GRAY_COLOR);
 	private final JPanel foot = column();
 
 	/**
@@ -95,7 +93,7 @@ final class DropLuckSidebar extends PluginPanel
 		page.add(empty);
 		page.add(card);
 		page.add(gap(10));
-		foot.add(counted);
+		foot.add(card.total);
 		foot.add(gap(4));
 		JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
 		right.setBackground(DARK_GRAY_COLOR);
@@ -144,7 +142,6 @@ final class DropLuckSidebar extends PluginPanel
 		heading.setVisible(!headed);
 		headingGap.setVisible(!headed);
 		foot.setVisible(in && log.hasLog());
-		counted.setText(countedText(log.monsters()));
 	}
 
 	/** Counts in their own units, or attempts where the log spans different activities. */
