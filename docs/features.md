@@ -19,6 +19,8 @@ drop and they open under that one. A drop you have had more or less often than m
 players would have wears a chip, from **Very lucky** to **Very dry**; a usual count wears none.
 **All monsters** opens your recorded history: each monster with pictures of its drops and how many of
 each you have had. For a raid these are its rewards, without its Any unique.
+A boss icon or the game's own picture of the monster appears beside its name, here and on the card,
+where there is one. A monster the game has no picture of, such as a fire giant, is its name alone.
 The line under the list counts a single activity in its own units, such as chests. Mixed activities
 count as attempts, and a Royal Titans fight is one, though it shows under the titan and under *Royal
 Titans*. **Back** on the current monster returns to it. Without one, use **Close**.

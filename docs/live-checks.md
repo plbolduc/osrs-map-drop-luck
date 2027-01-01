@@ -27,6 +27,10 @@ against this plugin yet: the human performs every login and game action, with `.
       other drops follow. Press one lower down: the answer opens under it and closes above. Scroll until
       the open answer is off the top and press the first drop in view: that drop and its answer are both
       in the sidebar afterwards. *N kills counted* is under **All monsters** and not under a card.
+- [ ] Kill a monster that is no boss, such as an abyssal demon: its picture is beside its name on the
+      card and in **All monsters**, and matches the one in the Slayer skill guide. Cave krakens and smoke
+      devils are worth a kill each: RuneLite names their two items after something else, so only the
+      picture can show they are the right ones.
 - [ ] Fold the card, restart RuneLite: it opens folded.
 - [ ] Kill a monster with rated drops: the box appears with its count, and its tooltip reads as the
       card does. Stop for ten minutes, or kill something with no rated drops: it goes. Turn

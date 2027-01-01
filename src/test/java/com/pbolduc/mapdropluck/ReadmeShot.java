@@ -113,9 +113,9 @@ public final class ReadmeShot
 	}
 
 	/**
-	 * Item pictures from the kept sprites, and a boss's icon from the game's own, exported from a game
-	 * cache by the sprite the hiscores name ({@link MonsterIcons}) and kept beside them as
-	 * {@code boss-<sprite>.png}: which monsters have one is the plugin's real answer.
+	 * Item pictures from the kept sprites, and a monster's from the game's own, exported from a game cache
+	 * by what {@link MonsterIcons} names and kept beside them: a boss's icon as {@code boss-<sprite>.png},
+	 * another monster's item as {@code item-<id>.png}. Which monsters have one is the plugin's real answer.
 	 */
 	private DropLuckPanel.Pictures pictures()
 	{
@@ -130,16 +130,18 @@ public final class ReadmeShot
 			@Override
 			public boolean hasMonster(String npc)
 			{
-				return MonsterIcons.spriteFor(npc) != null;
+				return DropLuckPanel.Pictures.of(null, null).hasMonster(npc);
 			}
 
 			@Override
 			public void monster(String npc, JLabel label)
 			{
-				File file = new File(sprites, "boss-" + MonsterIcons.spriteFor(npc) + ".png");
+				Integer boss = MonsterIcons.spriteFor(npc);
+				File file = new File(sprites, boss != null ? "boss-" + boss + ".png" : "item-" + MonsterIcons.itemFor(npc) + ".png");
 				try
 				{
-					label.setIcon(new ImageIcon(ImageIO.read(file)));
+					BufferedImage image = ImageIO.read(file);
+					label.setIcon(boss != null ? new ImageIcon(image) : DropLuckPanel.itemIcon(image));
 				}
 				catch (Exception e)
 				{

@@ -34,8 +34,9 @@ import net.runelite.client.hiscore.HiscoreSkillType;
 
 /**
  * A monster's picture: the game's own boss icon, the one its hiscores and RuneLite's hiscore panel
- * show, read from the game's sprites by RuneLite. Nothing is bundled or fetched, so a boss the
- * hiscores name has its icon and every other monster has none.
+ * show, and for any other monster the item that pictures it in the game's Slayer guide, where there
+ * is one. Both are read from the game's own files by RuneLite. Nothing is bundled or fetched, so a
+ * monster the game keeps no picture of has none.
  */
 final class MonsterIcons
 {
@@ -43,6 +44,8 @@ final class MonsterIcons
 	private static final Map<String, Integer> SPRITES = new HashMap<>();
 	/** The log's names the hiscores spell another way: the Gauntlet's chest counts as a Hunllef kill. */
 	private static final Map<String, String> SAME = new HashMap<>();
+	/** The item that pictures a monster with no boss icon, by {@link #key}. */
+	private static final Map<String, Integer> ITEMS = new HashMap<>();
 
 	static
 	{
@@ -58,6 +61,14 @@ final class MonsterIcons
 		SAME.put("corrupted hunllef", "corrupted gauntlet");
 		SAME.put("branda fire queen", "royal titans");
 		SAME.put("eldric ice king", "royal titans");
+		for (String line : Resources.lines("/monster-pictures.txt"))
+		{
+			String[] row = line.split("\\|");
+			for (String name : row[0].split(","))
+			{
+				ITEMS.put(name, Integer.valueOf(row[1].substring(row[1].indexOf('=') + 1)));
+			}
+		}
 	}
 
 	private MonsterIcons()
@@ -70,6 +81,12 @@ final class MonsterIcons
 	{
 		String key = key(npc);
 		return SPRITES.get(SAME.getOrDefault(key, key));
+	}
+
+	/** The item that pictures a monster the hiscores do not name, or zero for none. */
+	static int itemFor(String npc)
+	{
+		return ITEMS.getOrDefault(key(npc), 0);
 	}
 
 	/** Lower case, without "the" or a version's "(awakened)": "Vardorvis (awakened)" is Vardorvis. */
