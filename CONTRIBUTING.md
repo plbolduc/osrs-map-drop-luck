@@ -72,7 +72,8 @@ player's log lives: renaming one loses every log. OSRS Map Companion also reads 
 the diary reading there by those names, to start a character it has no log for from this one's.
 
 **The companion's copy.** OSRS Map Companion keeps the whole feature too, so a change to a rule here
-is made there as well, with its test, and the other way round. `unique-rates.json`, `DropOdds` and
+is made there as well, with its test, and the other way round. `monster-pictures.txt` is the
+companion's list of monster pictures, row for row. `unique-rates.json`, `DropOdds` and
 `DropLuckView` also have twins in the map's `lib/drop-luck.ts`, and changes to them ship together.
 `DropLuckWire`'s field names are the map's wire format: [the bridge](docs/companion-bridge.md) is the
 contract for them, `CompanionBridgeTest` holds this side of it, and its fixture also lives in the

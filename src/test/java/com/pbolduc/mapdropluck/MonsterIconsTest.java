@@ -25,11 +25,22 @@
  */
 package com.pbolduc.mapdropluck;
 
+import java.awt.image.BufferedImage;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import javax.swing.ImageIcon;
+import javax.swing.JLabel;
+import javax.swing.SwingUtilities;
+import net.runelite.api.gameval.ItemID;
+import net.runelite.client.util.AsyncBufferedImage;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
-/** The game's boss icon for the log's names, which the hiscores spell their own way. */
+/** The game's picture for the log's names: a boss's hiscore icon, or the item drawn of any other monster. */
 public class MonsterIconsTest
 {
 	@Test
@@ -56,5 +67,74 @@ public class MonsterIconsTest
 	{
 		assertNull(MonsterIcons.spriteFor("Abyssal demon"));
 		assertNull(MonsterIcons.spriteFor("Chicken"));
+	}
+
+	@Test
+	public void anyOtherMonsterHasTheItemTheGameDrawsOfIt()
+	{
+		DropLuckPanel.Pictures pictures = DropLuckPanel.Pictures.of(null, null);
+		assertEquals(ItemID.SLAYERGUIDE_ABYSSALDEMON, MonsterIcons.itemFor("Abyssal demon"));
+		assertEquals(ItemID.SLAYERGUIDE_FOSSILWYVERN, MonsterIcons.itemFor("Long-tailed Wyvern"));
+		assertTrue("its room is held beside the name", pictures.hasMonster("Abyssal demon"));
+		assertTrue("a boss keeps its icon", pictures.hasMonster("Nex"));
+		assertEquals("the game has no picture of one, so none", 0, MonsterIcons.itemFor("Fire giant"));
+		assertFalse("and no gap is left for it", pictures.hasMonster("Fire giant"));
+	}
+
+	/**
+	 * Each number is the constant named beside it. A name written as it is not looked up, twice, or over
+	 * a boss's own icon would never be drawn.
+	 */
+	@Test
+	public void everyRowNamesItsItemAndMonstersWithNoBossIcon() throws Exception
+	{
+		List<String> rows = Resources.lines("/monster-pictures.txt");
+		assertTrue("the table was read", rows.size() > 80);
+		Set<String> names = new HashSet<>();
+		for (String line : rows)
+		{
+			String[] row = line.split("\\|");
+			String[] item = row[1].split("=");
+			int id = ItemID.class.getField(item[0]).getInt(null);
+			assertEquals(line, id, Integer.parseInt(item[1]));
+			for (String name : row[0].split(","))
+			{
+				assertEquals(MonsterIcons.key(name), name);
+				assertTrue(name + " twice", names.add(name));
+				assertNull(name + " has a boss icon", MonsterIcons.spriteFor(name));
+				assertEquals(name, id, MonsterIcons.itemFor(name));
+			}
+		}
+	}
+
+	/**
+	 * The client hands an item's image out blank and draws on it later, so the picture is taken when it is
+	 * drawn. An item is wider than it is tall; the room held for a picture is a boss icon's square.
+	 */
+	@Test
+	public void anItemIsTakenOnceDrawnAndFillsABossIconsSquare() throws Exception
+	{
+		JLabel name = new JLabel();
+		AsyncBufferedImage image = new AsyncBufferedImage(null, 36, 32, BufferedImage.TYPE_INT_ARGB);
+		DropLuckPanel.drawItem(image, name);
+		SwingUtilities.invokeAndWait(() -> { });
+		assertNull("nothing to show yet", name.getIcon());
+
+		for (int x = 0; x < image.getWidth(); x++)
+		{
+			for (int y = 0; y < image.getHeight(); y++)
+			{
+				image.setRGB(x, y, 0xffff0000);
+			}
+		}
+		image.loaded();
+		SwingUtilities.invokeAndWait(() -> { });
+		ImageIcon icon = (ImageIcon) name.getIcon();
+		assertEquals(DropLuckPanel.MONSTER_ICON, icon.getIconWidth());
+		assertEquals(DropLuckPanel.MONSTER_ICON, icon.getIconHeight());
+		BufferedImage drawn = (BufferedImage) icon.getImage();
+		assertEquals("drawn", 0xffff0000, drawn.getRGB(12, 12));
+		assertEquals("centred, clear above", 0, drawn.getRGB(12, 0) >>> 24);
+		assertEquals("and below", 0, drawn.getRGB(12, 24) >>> 24);
 	}
 }

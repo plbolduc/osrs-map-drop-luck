@@ -1,0 +1,104 @@
+# The item that pictures a monster with no boss icon, one a line:
+# the names it goes by, lower case|NAME=id
+# Every NAME is the RuneLite gameval ItemID constant the number was copied from, and MonsterIconsTest
+# holds each number to it, so a renumbered item fails the build by name rather than drawing another.
+#
+# Most are the pictures the game's own Slayer guide draws; the rest are its masks and ensouled heads, a
+# house's guards and the Thieving guide's people. Each is of the monster itself: one the game has no
+# picture of has no row, never an item that only goes with it.
+#
+# The rows are OSRS Map Companion's, its game-reads.txt's "monster" rows line for line, so a change is
+# copied across whole. The plural names are Slayer tasks, which only its Slayer card asks for.
+aberrant spectres,aberrant spectre|SLAYERGUIDE_ABERRANTSPECTER=4144
+abyssal demons,abyssal demon|SLAYERGUIDE_ABYSSALDEMON=4149
+adamant dragons,adamant dragon|DRAGONMASK_ADAMANT=23270
+ankou|ANKOU_HEAD=20095
+aquanites,aquanite|SLAYERGUIDE_AQUANITE=32885
+araxytes,araxyte|POH_ARAXYTE_HEAD=29788
+aviansies,aviansie|ARCEUUS_CORPSE_AVIANSIE_INITIAL=13504
+bandits,bandit|PICKPOCKET_GUIDE_DESERT_BANDIT=4625
+banshees,banshee|SLAYERGUIDE_BANSHEE=4135
+basilisks,basilisk|SLAYERGUIDE_BASILISK=4139
+basilisk knight|SLAYERGUIDE_BASILISK_KNIGHT=24276
+bears|ARCEUUS_CORPSE_BEAR_INITIAL=13462
+black demons,black demon|BLACK_DEMON_MASK=20026
+black dragons,black dragon|DRAGONMASK_BLACK=12524
+bloodveld|SLAYERGUIDE_BLOODVELD=4141
+blue dragons,blue dragon|DRAGONMASK_BLUE=12520
+brine rats,brine rat|OLAF2_BRINE_RAT_INV=11047
+bronze dragons,bronze dragon|DRAGONMASK_BRONZE=12363
+brutal black dragons,brutal black dragon|SLAYERGUIDE_BRUTAL_BLACK=21391
+cave bugs,cave bug|SWAMP_CAVE_BUG=4521
+cave crawlers,cave crawler|SLAYERGUIDE_CAVECRAWLER=4134
+cave horrors,cave horror|SLAYERGUIDE_HARMLESS_CAVE_HORROR=8900
+cave slimes,cave slime|SWAMP_CAVE_SLIME=4520
+chaos druids,chaos druid|ARCEUUS_CORPSE_CHAOSDRUID_INITIAL=13471
+cockatrice|SLAYERGUIDE_COCKATRICE=4137
+cows,cow|COW_MASK=11919
+crawling hands,crawling hand|SLAYERGUIDE_CRAWLINGHAND=4133
+custodian stalkers,mature custodian stalker|SLAYERGUIDE_CUSTODIAN_STALKER_MATURE=30994
+juvenile custodian stalker|SLAYERGUIDE_CUSTODIAN_STALKER_JUVENILE=30993
+elder custodian stalker|SLAYERGUIDE_CUSTODIAN_STALKER_ELDER=30995
+dagannoth|POH_DAGGANOTH=8141
+dark beasts,dark beast|SLAYERGUIDE_DARK_BEAST=6637
+dogs,guard dog|POH_GUARD_DOG=8132
+drakes,drake|SLAYERGUIDE_DRAKE=23041
+dust devils,dust devil|SLAYERGUIDE_DUSTDEVIL=4145
+elves|PICKPOCKET_GUIDE_WOODELF=6105
+fever spiders,fever spider|SLAYERGUIDE_FEVER_SPIDER=6709
+fossil island wyverns,long-tailed wyvern,spitting wyvern,taloned wyvern|SLAYERGUIDE_FOSSILWYVERN=21507
+ancient wyvern|SLAYERGUIDE_FOSSILANCIENTWYVERN=21508
+gargoyles,gargoyle|SLAYERGUIDE_GARGOYLE=4147
+goblins,goblin|ARCEUUS_CORPSE_GOBLIN_INITIAL=13447
+greater demons,greater demon|GREATER_DEMON_MASK=20023
+green dragons,green dragon|DRAGONMASK_GREEN=12518
+gryphons,gryphon|SLAYERGUIDE_GRYPHON=32884
+harpie bug swarms,harpie bug swarm|SLAYERGUIDE_SWARM=7050
+hellhounds,hellhound|POH_HELLHOUND=8137
+hill giants,hill giant|ARCEUUS_CORPSE_GIANT_INITIAL=13474
+hobgoblins,hobgoblin|POH_HOBGOBLIN=8133
+hydras,hydra|SLAYERGUIDE_HYDRA=23042
+infernal mages,infernal mage|SLAYERGUIDE_INFERNALMAGE=4140
+iron dragons,iron dragon|DRAGONMASK_IRON=12365
+jellies,jelly|SLAYERGUIDE_JELLY=4142
+jungle horrors,jungle horror|ARCEUUS_CORPSE_HORROR_INITIAL=13486
+kalphites,kalphite soldier|POH_KALPHITE_SOLDIER=8139
+killerwatts,killerwatt|SLAYERGUIDE_KILLERWATT=7160
+kurask|SLAYERGUIDE_KURASK=4146
+lava dragons,lava dragon|DRAGONMASK_LAVA=12371
+lesser demons,lesser demon|LESSER_DEMON_MASK=20020
+lesser nagua|SLAYERGUIDE_LESSER_NAGUA=28823
+lizards,lizard|SLAYERGUIDE_LIZARD=6695
+metal dragons,steel dragons,steel dragon|DRAGONMASK_STEEL=12367
+minotaurs,minotaur|ARCEUUS_CORPSE_MINOTAUR_INITIAL=13456
+mithril dragons,mithril dragon|DRAGONMASK_MITH=12369
+mogres,mogre|SLAYERGUIDE_MOGRE=6661
+molanisks,molanisk|SLAYERGUIDE_MOLANISK=10997
+monkeys,monkey|ARCEUUS_CORPSE_MONKEY_INITIAL=13450
+mutated zygomites,zygomite|SLAYER_ZYGOMITE_OBJECT=7420
+nechryael|SLAYERGUIDE_NECHRYAEL=4148
+ogres,ogre|ARCEUUS_CORPSE_OGRE_INITIAL=13477
+pyrefiends,pyrefiend|SLAYERGUIDE_PYRFIEND=4138
+red dragons,red dragon|DRAGONMASK_RED=12522
+rockslugs,rockslug|SLAYERGUIDE_ROCKSLUG=4136
+rune dragons,rune dragon|DRAGONMASK_RUNE=23273
+scorpions,scorpion|ARCEUUS_CORPSE_SCORPION_INITIAL=13459
+skeletal wyverns,skeletal wyvern|SLAYERGUIDE_SKELETALWYVERN=6811
+skeletons,skeleton|POH_SKELETON_GUARD=8131
+spiders,spider|POH_SPIDER=8135
+sulphur lizards,sulphur lizard|SLAYERGUIDE_SULPHURLIZARDS=23043
+suqahs,suqah|SLAYERGUIDE_SUQAH_MONSTER=9105
+terror dogs,terror dog|SLAYERGUIDE_TERRORDOG=10591
+trolls|POH_TROLL=8136
+turoth|SLAYERGUIDE_TUROTH=4143
+tzhaar,tzhaar-hur,tzhaar-ket,tzhaar-mej,tzhaar-xil|ARCEUUS_CORPSE_TZHAAR_INITIAL=13498
+vampyres|SLAYERGUIDE_VAMPYRE=24708
+venators,venator|SLAYERGUIDE_VENATOR=33826
+wall beasts,wall beast|SWAMP_WALLBEAST=4519
+warped creatures,warped terrorbird|POG_SLAYER_DUMMY_WARPED_TERRORBIRD=28582
+warped tortoise|POG_SLAYER_DUMMY_WARPED_TORTOISE=28581
+wyrms,wyrm|SLAYERGUIDE_WYRM=23040
+wolves,wolf|WOLF_MASK=23407
+zombies,zombie|TRICK_OR_TREAT_HEAD=6722
+cave kraken|CERT_EADGAR_FADE_TO_BLACK_INV=3272
+smoke devils,smoke devil|CERT_GUIDE_ICON_DUMMY=5349

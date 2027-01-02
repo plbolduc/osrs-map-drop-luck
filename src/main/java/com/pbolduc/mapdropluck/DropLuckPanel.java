@@ -96,13 +96,13 @@ final class DropLuckPanel extends JPanel
 		@Nullable
 		BufferedImage image(int itemId, Runnable loaded);
 
-		/** Whether the monster has an icon of its own, which {@link #monster} puts beside its name. */
+		/** Whether the monster has a picture of its own, which {@link #monster} puts beside its name. */
 		default boolean hasMonster(String npc)
 		{
 			return false;
 		}
 
-		/** Give {@code label} the monster's icon, now or once the game's sprite has loaded. */
+		/** Give {@code label} the monster's picture, now or once the game has drawn it. */
 		default void monster(String npc, JLabel label)
 		{
 		}
@@ -122,23 +122,48 @@ final class DropLuckPanel extends JPanel
 				@Override
 				public boolean hasMonster(String npc)
 				{
-					return MonsterIcons.spriteFor(npc) != null;
+					return MonsterIcons.spriteFor(npc) != null || MonsterIcons.itemFor(npc) > 0;
 				}
 
 				@Override
 				public void monster(String npc, JLabel label)
 				{
 					Integer sprite = MonsterIcons.spriteFor(npc);
+					int item = MonsterIcons.itemFor(npc);
 					if (sprite != null)
 					{
 						sprites.addSpriteTo(label, sprite, 0);
+					}
+					else if (item > 0)
+					{
+						drawItem(items.getImage(item), label);
 					}
 				}
 			};
 		}
 	}
 
-	/** A monster's icon is the game's boss icon, 25px; its name sits this much right of the icon's edge. */
+	/**
+	 * Put a monster's item on its label once the client has drawn it, and not before: until then the
+	 * image is blank, and a smaller copy made of it would stay blank.
+	 */
+	static void drawItem(AsyncBufferedImage image, JLabel label)
+	{
+		image.onLoaded(() ->
+		{
+			ImageIcon icon = itemIcon(image);
+			SwingUtilities.invokeLater(() -> label.setIcon(icon));
+		});
+	}
+
+	/** An item on a boss icon's square, which is the room held for it: an item is wider than it is tall. */
+	static ImageIcon itemIcon(BufferedImage image)
+	{
+		return new ImageIcon(ImageUtil.resizeCanvas(
+			ImageUtil.resizeImage(image, MONSTER_ICON, MONSTER_ICON, true), MONSTER_ICON, MONSTER_ICON));
+	}
+
+	/** A monster's icon is the size of the game's boss icons, 25px; its name sits this much right of the icon's edge. */
 	static final int MONSTER_ICON = 25;
 	private static final int MONSTER_GAP = 5;
 	/** What the icon takes from the name's width: one pixel more, which the label's own rounding can ask for. */
